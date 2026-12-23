@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توب 10 - 100 لعبة متنوعة</title>
+    <!-- خطوط عربية (Tajawal و Cairo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #F5EFE2;
+            color: #1F1A17;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .dark body {
+            background-color: #121212;
+            color: #F3EFE6;
+        }
+        @keyframes popReveal {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-reveal {
+            animation: popReveal 0.22s ease-out forwards;
+        }
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+        }
+        .animate-shake {
+            animation: shakeX 0.3s ease-in-out;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#6C34C9] selection:text-white">
+
+    <!-- ========================================== -->
+    <!-- 1. الشاشة الرئيسية (قائمة الـ 100 لعبة)    -->
+    <!-- ========================================== -->
+    <div id="homeView" class="max-w-[1040px] mx-auto px-3 sm:px-6 pt-6 pb-16">
+        <header class="relative flex flex-col items-center mb-6">
+            <!-- زر تبديل الوضع الليلي -->
+            <button id="themeToggleHome" type="button" aria-label="تبديل الوضع الليلي" class="absolute left-0 top-1 p-2.5 rounded-full bg-[#FCF9F2] dark:bg-[#1E1E1E] text-[#5C5346] dark:text-[#F4C430] border border-[#E5DEC9] dark:border-neutral-800 shadow-sm hover:opacity-80 transition cursor-pointer">
+                <svg class="moon-icon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <svg class="sun-icon w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+            </button>
+
+            <h1 class="text-[44px] sm:text-[54px] font-black leading-none flex items-center justify-center gap-2.5">
+                <span class="text-[#1F1A17] dark:text-[#F5EFE2]">توب</span>
+                <span class="relative inline-block text-[#6C34C9] dark:text-purple-400">
+                    10
+                    <span class="block h-[5px] w-full bg-[#F4C430] rounded-full mt-1"></span>
+                </span>
+            </h1>
+            <p class="text-[15px] sm:text-[16.5px] font-bold text-[#5C5346] dark:text-neutral-400 mt-3 text-center max-w-[600px]">
+                ١٠٠ تحدي متنوع وشاطح في الكورة، الأفلام، الأنمي، الألعاب، السيارات، الطيران، الجغرافيا، والإحصائيات الغريبة!
+            </p>
+
+            <!-- إحصائية التقدم + زر لعبة عشوائية -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+                <span id="completedCounter" class="bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 px-4 py-2 rounded-full text-[14px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2] shadow-sm">
+                    أنجزت ٠ من ١٠٠ لعبة
+                </span>
+                <button id="randomGameBtn" type="button" class="bg-[#6C34C9] hover:bg-[#5B21B6] text-white px-5 py-2 rounded-full text-[14px] font-extrabold shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                    <span>🎲</span>
+                    <span>لعبة عشوائية</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- شريط البحث السريع -->
+        <div class="max-w-[520px] mx-auto mb-4">
+            <div class="relative flex items-center">
+                <svg class="w-5 h-5 text-[#786F63] dark:text-neutral-400 absolute right-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="ابحث في الـ 100 لعبة (مثلاً: سيارات، ميسي، رعب، دخان، سمنة)..."
+                    class="w-full bg-[#FFFFFF] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 focus:border-[#6C34C9] dark:focus:border-purple-500 rounded-full pr-11 pl-10 py-2.5 text-[14.5px] font-bold text-[#1F1A17] dark:text-white placeholder:text-[#786F63] dark:placeholder:text-neutral-500 focus:outline-none shadow-sm transition"
+                />
+                <button id="clearSearchBtn" type="button" aria-label="مسح البحث" class="hidden absolute left-3 w-6 h-6 rounded-full bg-[#E5DEC9] dark:bg-neutral-700 text-[#1F1A17] dark:text-white text-[14px] font-black flex items-center justify-center cursor-pointer hover:opacity-80">
+                    ×
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط تصفية التصنيفات -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 justify-start lg:justify-center"></div>
+
+        <!-- شبكة الـ 100 لعبة -->
+        <div id="categoriesContainer" class="space-y-8"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. شاشة اللعب                              -->
+    <!-- ========================================== -->
+    <div id="gameView" class="hidden max-w-[780px] mx-auto px-3 sm:px-5 pt-4 pb-12">
+        <header class="relative mb-4">
+            <!-- أيقونات: وضع ليلي وإعادة -->
+            <div class="flex items-center justify-end gap-1.5 sm:gap-2 absolute left-0 top-1">
+                <button id="themeToggleGame" type="button" aria-label="تبديل الوضع الليلي" class="p-2 rounded-full bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 text-[#5C5346] dark:text-[#F4C430] hover:opacity-80 transition cursor-pointer">
+                    <svg class="moon-icon w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                    <svg class="sun-icon w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                    </svg>
+                </button>
+                <button id="restartBtn" type="button" aria-label="إعادة تشغيل الجولة" class="p-2 rounded-full bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 text-[#5C5346] dark:text-neutral-300 hover:opacity-80 transition cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 12a8 8 0 10-2.34 5.66L20 15"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- زر الرجوع للقائمة الرئيسية -->
+            <button id="backHomeBtn" type="button" class="absolute right-0 top-1 flex items-center gap-1 text-[14px] font-extrabold text-[#5C5346] dark:text-neutral-300 hover:text-[#6C34C9] dark:hover:text-purple-400 transition px-2.5 py-2 rounded-full bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 cursor-pointer">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+                <span class="hidden sm:inline">القائمة</span>
+            </button>
+
+            <!-- العنوان الرئيسي -->
+            <div class="text-center pt-1">
+                <h1 class="text-[36px] sm:text-[44px] font-black leading-none flex items-center justify-center gap-2">
+                    <span class="text-[#1F1A17] dark:text-[#F5EFE2]">توب</span>
+                    <span class="relative inline-block text-[#6C34C9] dark:text-purple-400">
+                        10
+                        <span class="block h-[5px] w-full bg-[#F4C430] rounded-full mt-1"></span>
+                    </span>
+                </h1>
+                <p id="currentCategoryBadge" class="text-[13.5px] sm:text-[14.5px] font-bold text-[#5C5346] dark:text-neutral-400 mt-1.5">
+                    التصنيف
+                </p>
+            </div>
+        </header>
+
+        <!-- بطاقة عنوان التحدي الحالي -->
+        <div class="w-full bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 rounded-2xl shadow-sm py-3.5 px-4 text-center mb-3.5">
+            <h2 id="gameTitle" class="text-[19px] sm:text-[23px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2]">
+                عنوان اللعبة
+            </h2>
+        </div>
+
+        <!-- شريط الإدخال -->
+        <form id="guessForm" autocomplete="off" class="mb-2.5">
+            <div id="inputWrapper" class="w-full bg-[#FFFFFF] dark:bg-[#1E1E1E] border-[1.5px] border-[#6C34C9] dark:border-purple-500 rounded-full p-1.5 flex items-center shadow-sm">
+                <input
+                    id="guessInput"
+                    type="text"
+                    placeholder="اكتب إجابتك (عربي أو إنجليزي)..."
+                    class="flex-1 bg-transparent px-4 py-1.5 text-[16px] sm:text-[17px] font-bold text-[#1F1A17] dark:text-white placeholder:text-[#786F63] dark:placeholder:text-neutral-500 focus:outline-none"
+                />
+                <button
+                    id="guessBtn"
+                    type="submit"
+                    class="bg-[#6C34C9] hover:bg-[#5B21B6] text-white font-extrabold text-[15px] sm:text-[16px] px-7 sm:px-8 py-2 rounded-full transition active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                >
+                    خمن
+                </button>
+            </div>
+        </form>
+
+        <!-- منطقة الرسائل -->
+        <div class="min-h-[38px] flex items-center justify-center mb-2">
+            <div id="feedbackPill" class="hidden px-4 py-1 rounded-full text-[13.5px] sm:text-[14px] font-extrabold items-center gap-1.5 shadow-sm">
+                <span id="feedbackText"></span>
+            </div>
+        </div>
+
+        <!-- صف الحالة: وجدت X من ١٠ + شريط التقدم | الأخطاء -->
+        <div class="flex flex-wrap items-center justify-between gap-3 px-1 mb-4">
+            <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                <span id="foundText" class="text-[14px] sm:text-[15px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2] whitespace-nowrap">
+                    وجدت ٠ من ١٠
+                </span>
+                <div class="flex-1 max-w-[220px] h-[9px] bg-[#E5DEC9] dark:bg-neutral-800 rounded-full overflow-hidden">
+                    <div id="progressFill" class="h-full bg-[#6C34C9] dark:bg-purple-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="text-[14px] sm:text-[15px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2]">
+                    الأخطاء
+                </span>
+                <div id="strikesRow" class="flex items-center gap-1.5" dir="ltr"></div>
+            </div>
+        </div>
+
+        <!-- شبكة الـ 10 إجابات -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <div id="leftColumn" class="flex flex-col gap-2.5 sm:gap-3"></div>
+            <div id="rightColumn" class="flex flex-col gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <!-- أزرار ما بعد انتهاء الجولة -->
+        <div id="endActions" class="hidden flex-wrap items-center justify-center gap-3 mt-6">
+            <button id="playAgainEndBtn" type="button" class="bg-[#F4C430] hover:bg-amber-400 text-[#1F1A17] font-extrabold text-[15px] px-6 py-2.5 rounded-full shadow-sm transition active:scale-95 cursor-pointer">
+                إعادة المحاولة
+            </button>
+            <button id="nextGameBtn" type="button" class="bg-[#6C34C9] hover:bg-[#5B21B6] text-white font-extrabold text-[15px] px-6 py-2.5 rounded-full shadow-sm transition active:scale-95 cursor-pointer">
+                اللعبة التالية ←
+            </button>
+            <button id="homeEndBtn" type="button" class="bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-800 text-[#1F1A17] dark:text-[#F5EFE2] font-extrabold text-[15px] px-6 py-2.5 rounded-full shadow-sm transition active:scale-95 cursor-pointer">
+                القائمة الرئيسية
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. نافذة التفاصيل (بدون صور)                -->
+    <!-- ========================================== -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <div class="relative w-full max-w-[380px] bg-[#FCF9F2] dark:bg-[#1E1E1E] rounded-3xl border border-[#E5DEC9] dark:border-neutral-800 shadow-2xl overflow-hidden animate-reveal">
+            <button id="closeModalBtn" type="button" aria-label="إغلاق النافذة" class="absolute top-3 left-3 z-10 w-8 h-8 rounded-full bg-black/35 hover:bg-black/55 text-white flex items-center justify-center font-black text-[18px] leading-none transition cursor-pointer">
+                ×
+            </button>
+
+            <div class="relative w-full h-[155px] bg-gradient-to-br from-[#6C34C9] via-[#5B21B6] to-[#F4C430] flex flex-col items-center justify-center">
+                <span id="modalIcon" class="text-[52px] leading-none mb-2 drop-shadow-sm">🏆</span>
+                <span id="modalCategoryLabel" class="text-[13.5px] font-extrabold text-white bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full">
+                    توب 10
+                </span>
+                <span id="modalRankBadge" dir="ltr" class="absolute bottom-3 right-3 bg-[#F4C430] text-[#1F1A17] font-black text-[15px] px-3 py-1 rounded-xl shadow">
+                    #1
+                </span>
+            </div>
+
+            <div class="p-5 text-center">
+                <p id="modalGameTitle" class="text-[12.5px] font-bold text-[#786F63] dark:text-neutral-400 mb-1">
+                    عنوان التحدي
+                </p>
+                <h3 id="modalName" class="text-[23px] font-black text-[#1F1A17] dark:text-[#F5EFE2] mb-4">
+                    الاسم
+                </h3>
+
+                <div class="bg-[#F5EFE2] dark:bg-[#121212] border border-[#E5DEC9] dark:border-neutral-800 rounded-2xl px-4 py-3.5 mb-5">
+                    <span id="modalStatLabel" class="block text-[12px] font-bold text-[#786F63] dark:text-neutral-400 mb-1">
+                        المعلومة
+                    </span>
+                    <span id="modalStatValue" class="block text-[19px] font-black text-[#6C34C9] dark:text-purple-400" dir="auto">
+                        —
+                    </span>
+                </div>
+
+                <button id="modalDoneBtn" type="button" class="w-full bg-[#6C34C9] hover:bg-[#5B21B6] text-white font-extrabold text-[15px] py-2.5 rounded-full transition active:scale-95 cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // التصنيفات الـ 6
+        // ==========================================
+        const CATEGORIES = [
+            { id: 'all', name: 'الكل', icon: '✨' },
+            { id: 'football', name: 'كرة قدم', icon: '⚽' },
+            { id: 'movies', name: 'أفلام ومسلسلات وأنمي', icon: '🎬' },
+            { id: 'games', name: 'ألعاب الفيديو', icon: '🎮' },
+            { id: 'tech', name: 'سيارات وطيران وتقنية', icon: '🚀' },
+            { id: 'geo', name: 'معلومات عامة وجغرافيا', icon: '🌍' },
+            { id: 'quirky', name: 'إحصائيات شاطحة ومنوعة', icon: '🔥' }
+        ];
+
+        // ==========================================
+        // قاعدة بيانات الـ 100 لعبة
+        // ==========================================
+        const GAMES_DATA = [
+            // ================= 1. كرة قدم (18 لعبة) =================
+            { id: 'fb-1', category: 'football', title: 'أكثر اللاعبين فوزاً بالكرة الذهبية', statLabel: 'عدد الكرات الذهبية', items: [
+                { rank: 1, name: 'ليونيل ميسي', stat: '8 مرات', aliases: ['messi', 'ميسي', 'ليو', 'ليونيل'] },
+                { rank: 2, name: 'كريستيانو رونالدو', stat: '5 مرات', aliases: ['ronaldo', 'cr7', 'رونالدو', 'كريستيانو', 'الدون'] },
+                { rank: 3, name: 'ميشيل بلاتيني', stat: '3 مرات', aliases: ['platini', 'بلاتيني'] },
+                { rank: 4, name: 'يوهان كرويف', stat: '3 مرات', aliases: ['cruyff', 'كرويف'] },
+                { rank: 5, name: 'ماركو فان باستن', stat: '3 مرات', aliases: ['van basten', 'فان باستن'] },
+                { rank: 6, name: 'فرانتس بيكنباور', stat: 'مرتان', aliases: ['beckenbauer', 'بيكنباور', 'القيصر'] },
+                { rank: 7, name: 'رونالدو الظاهرة', stat: 'مرتان', aliases: ['r9', 'ronaldo nazario', 'الظاهره'] },
+                { rank: 8, name: 'ألفريدو دي ستيفانو', stat: 'مرتان', aliases: ['di stefano', 'دي ستيفانو'] },
+                { rank: 9, name: 'كيفن كيغان', stat: 'مرتان', aliases: ['keegan', 'كيغان', 'كيجان'] },
+                { rank: 10, name: 'كارل هاينز رومينيغه', stat: 'مرتان', aliases: ['rummenigge', 'رومينيغه', 'رومينيجه'] }
+            ]},
+            { id: 'fb-2', category: 'football', title: 'أغلى الانتقالات في تاريخ كرة القدم', statLabel: 'قيمة الصفقة', items: [
+                { rank: 1, name: 'نيمار', stat: '€222M (برشلونة ← باريس)', aliases: ['neymar', 'نيمار'] },
+                { rank: 2, name: 'كيليان مبابي', stat: '€180M (موناكو ← باريس)', aliases: ['mbappe', 'مبابي', 'امبابي'] },
+                { rank: 3, name: 'فيليب كوتينيو', stat: '€135M (ليفربول ← برشلونة)', aliases: ['coutinho', 'كوتينيو', 'كوتينهو'] },
+                { rank: 4, name: 'عثمان ديمبيلي', stat: '€135M (دورتموند ← برشلونة)', aliases: ['dembele', 'ديمبيلي', 'ديمبلي'] },
+                { rank: 5, name: 'جواو فيليكس', stat: '€127M (بنفيكا ← أتلتيكو)', aliases: ['joao felix', 'felix', 'فيليكس'] },
+                { rank: 6, name: 'إنزو فيرنانديز', stat: '€121M (بنفيكا ← تشيلسي)', aliases: ['enzo', 'انزو', 'إنزو'] },
+                { rank: 7, name: 'أنطوان غريزمان', stat: '€120M (أتلتيكو ← برشلونة)', aliases: ['griezmann', 'غريزمان', 'جريزمان'] },
+                { rank: 8, name: 'جاك غريليش', stat: '€117M (أستون فيلا ← سيتي)', aliases: ['grealish', 'غريليش', 'جريليش'] },
+                { rank: 9, name: 'ديكلان رايس', stat: '€116M (وست هام ← آرسنال)', aliases: ['rice', 'declan rice', 'رايس'] },
+                { rank: 10, name: 'مويسيس كايسيدو', stat: '€116M (برايتون ← تشيلسي)', aliases: ['caicedo', 'كايسيدو'] }
+            ]},
+            { id: 'fb-3', category: 'football', title: 'أكثر المنتخبات فوزاً بكأس العالم', statLabel: 'عدد الألقاب / الإنجاز', items: [
+                { rank: 1, name: 'البرازيل', stat: '5 ألقاب', aliases: ['brazil'] },
+                { rank: 2, name: 'ألمانيا', stat: '4 ألقاب', aliases: ['germany', 'المانيا'] },
+                { rank: 3, name: 'إيطاليا', stat: '4 ألقاب', aliases: ['italy', 'ايطاليا'] },
+                { rank: 4, name: 'الأرجنتين', stat: '3 ألقاب', aliases: ['argentina', 'الارجنتين'] },
+                { rank: 5, name: 'فرنسا', stat: 'لقبان', aliases: ['france'] },
+                { rank: 6, name: 'أوروغواي', stat: 'لقبان', aliases: ['uruguay', 'اوروغواي'] },
+                { rank: 7, name: 'إنجلترا', stat: 'لقب واحد', aliases: ['england', 'انجلترا'] },
+                { rank: 8, name: 'إسبانيا', stat: 'لقب واحد', aliases: ['spain', 'اسبانيا'] },
+                { rank: 9, name: 'هولندا', stat: 'وصيف 3 مرات', aliases: ['netherlands', 'holland'] },
+                { rank: 10, name: 'كرواتيا', stat: 'وصيف وثالث مرتين', aliases: ['croatia'] }
+            ]},
+            { id: 'fb-4', category: 'football', title: 'أكثر الأندية فوزاً بدوري أبطال أوروبا', statLabel: 'عدد الألقاب', items: [
+                { rank: 1, name: 'ريال مدريد', stat: '15 لقباً', aliases: ['real madrid', 'الريال', 'مدريد'] },
+                { rank: 2, name: 'ميلان', stat: '7 ألقاب', aliases: ['milan', 'ac milan', 'الميلان'] },
+                { rank: 3, name: 'بايرن ميونخ', stat: '6 ألقاب', aliases: ['bayern', 'البايرن'] },
+                { rank: 4, name: 'ليفربول', stat: '6 ألقاب', aliases: ['liverpool', 'الريدز'] },
+                { rank: 5, name: 'برشلونة', stat: '5 ألقاب', aliases: ['barcelona', 'barca', 'البرسا'] },
+                { rank: 6, name: 'أياكس', stat: '4 ألقاب', aliases: ['ajax', 'اياكس'] },
+                { rank: 7, name: 'إنتر ميلان', stat: '3 ألقاب', aliases: ['inter', 'الانتر'] },
+                { rank: 8, name: 'مانشستر يونايتد', stat: '3 ألقاب', aliases: ['man utd', 'manchester united', 'اليونايتد'] },
+                { rank: 9, name: 'يوفنتوس', stat: 'لقبان', aliases: ['juventus', 'juve', 'اليوفي'] },
+                { rank: 10, name: 'تشيلسي', stat: 'لقبان', aliases: ['chelsea', 'البلوز'] }
+            ]},
+            { id: 'fb-5', category: 'football', title: 'أكثر اللاعبين تسجيلاً للأهداف في التاريخ', statLabel: 'إجمالي الأهداف الرسمية', items: [
+                { rank: 1, name: 'كريستيانو رونالدو', stat: '+900 هدف', aliases: ['ronaldo', 'cr7', 'رونالدو'] },
+                { rank: 2, name: 'ليونيل ميسي', stat: '+850 هدف', aliases: ['messi', 'ميسي'] },
+                { rank: 3, name: 'جوزيف بيكان', stat: '805 أهداف', aliases: ['bican', 'بيكان'] },
+                { rank: 4, name: 'بيليه', stat: '762 هدفاً', aliases: ['pele', 'بيلي'] },
+                { rank: 5, name: 'روماريو', stat: '755 هدفاً', aliases: ['romario'] },
+                { rank: 6, name: 'بوشكاش', stat: '724 هدفاً', aliases: ['puskas'] },
+                { rank: 7, name: 'روبرت ليفاندوفسكي', stat: '+650 هدف', aliases: ['lewandowski', 'ليفا'] },
+                { rank: 8, name: 'جيمي جونز', stat: '647 هدفاً', aliases: ['jimmy jones'] },
+                { rank: 9, name: 'غيرد مولر', stat: '634 هدفاً', aliases: ['gerd muller', 'مولر'] },
+                { rank: 10, name: 'لويس سواريز', stat: '+570 هدف', aliases: ['suarez', 'سواريز'] }
+            ]},
+            { id: 'fb-6', category: 'football', title: 'أكثر اللاعبين تسجيلاً في دوري أبطال أوروبا', statLabel: 'عدد الأهداف', items: [
+                { rank: 1, name: 'كريستيانو رونالدو', stat: '140 هدفاً', aliases: ['ronaldo', 'cr7', 'رونالدو'] },
+                { rank: 2, name: 'ليونيل ميسي', stat: '129 هدفاً', aliases: ['messi', 'ميسي'] },
+                { rank: 3, name: 'روبرت ليفاندوفسكي', stat: '+95 هدفاً', aliases: ['lewandowski', 'ليفا'] },
+                { rank: 4, name: 'كريم بنزيما', stat: '90 هدفاً', aliases: ['benzema', 'بنزيما'] },
+                { rank: 5, name: 'راؤول غونزاليس', stat: '71 هدفاً', aliases: ['raul', 'راؤول'] },
+                { rank: 6, name: 'رود فان نيستلروي', stat: '56 هدفاً', aliases: ['van nistelrooy', 'نيستلروي'] },
+                { rank: 7, name: 'توماس مولر', stat: '+54 هدفاً', aliases: ['muller', 'مولر'] },
+                { rank: 8, name: 'تييري هنري', stat: '50 هدفاً', aliases: ['henry', 'هنري'] },
+                { rank: 9, name: 'كيليان مبابي', stat: '+49 هدفاً', aliases: ['mbappe', 'مبابي'] },
+                { rank: 10, name: 'زلاتان إبراهيموفيتش', stat: '48 هدفاً', aliases: ['zlatan', 'ابراهيموفيتش'] }
+            ]},
+            { id: 'fb-7', category: 'football', title: 'أكثر اللاعبين تسجيلاً في تاريخ كأس العالم', statLabel: 'أهداف المونديال', items: [
+                { rank: 1, name: 'ميروسلاف كلوزة', stat: '16 هدفاً', aliases: ['klose', 'كلوزه'] },
+                { rank: 2, name: 'رونالدو الظاهرة', stat: '15 هدفاً', aliases: ['r9', 'ronaldo', 'الظاهره'] },
+                { rank: 3, name: 'غيرد مولر', stat: '14 هدفاً', aliases: ['gerd muller', 'مولر'] },
+                { rank: 4, name: 'جوست فونتين', stat: '13 هدفاً', aliases: ['fontaine', 'فونتين'] },
+                { rank: 5, name: 'ليونيل ميسي', stat: '13 هدفاً', aliases: ['messi', 'ميسي'] },
+                { rank: 6, name: 'بيليه', stat: '12 هدفاً', aliases: ['pele'] },
+                { rank: 7, name: 'كيليان مبابي', stat: '12 هدفاً', aliases: ['mbappe', 'مبابي'] },
+                { rank: 8, name: 'يورغن كلينسمان', stat: '11 هدفاً', aliases: ['klinsmann', 'كلينسمان'] },
+                { rank: 9, name: 'ساندور كوتشيس', stat: '11 هدفاً', aliases: ['kocsis', 'كوتشيس'] },
+                { rank: 10, name: 'غابرييل باتيستوتا', stat: '10 أهداف', aliases: ['batistuta', 'باتيستوتا'] }
+            ]},
+            { id: 'fb-8', category: 'football', title: 'أكثر الأندية فوزاً بالدوري الإنجليزي الممتاز', statLabel: 'عدد الألقاب (تاريخياً)', items: [
+                { rank: 1, name: 'مانشستر يونايتد', stat: '20 لقباً', aliases: ['man utd', 'اليونايتد'] },
+                { rank: 2, name: 'ليفربول', stat: '19 لقباً', aliases: ['liverpool', 'الريدز'] },
+                { rank: 3, name: 'آرسنال', stat: '13 لقباً', aliases: ['arsenal', 'ارسنال'] },
+                { rank: 4, name: 'مانشستر سيتي', stat: '10 ألقاب', aliases: ['man city', 'السيتي'] },
+                { rank: 5, name: 'إيفرتون', stat: '9 ألقاب', aliases: ['everton', 'ايفرتون'] },
+                { rank: 6, name: 'أستون فيلا', stat: '7 ألقاب', aliases: ['aston villa', 'استون فيلا'] },
+                { rank: 7, name: 'تشيلسي', stat: '6 ألقاب', aliases: ['chelsea', 'تشلسي'] },
+                { rank: 8, name: 'سندرلاند', stat: '6 ألقاب', aliases: ['sunderland'] },
+                { rank: 9, name: 'نيوكاسل يونايتد', stat: '4 ألقاب', aliases: ['newcastle'] },
+                { rank: 10, name: 'شيفيلد وينزداي', stat: '4 ألقاب', aliases: ['sheffield wednesday'] }
+            ]},
+            { id: 'fb-9', category: 'football', title: 'أكثر الأندية فوزاً بالدوري السعودي للمحترفين', statLabel: 'عدد ألقاب الدوري', items: [
+                { rank: 1, name: 'الهلال', stat: '19 لقباً', aliases: ['al hilal', 'hilal', 'الزعيم'] },
+                { rank: 2, name: 'الاتحاد', stat: '9 ألقاب', aliases: ['ittihad', 'العميد'] },
+                { rank: 3, name: 'النصر', stat: '9 ألقاب', aliases: ['alnassr', 'nassr', 'العالمي'] },
+                { rank: 4, name: 'الشباب', stat: '6 ألقاب', aliases: ['shabab', 'الليث'] },
+                { rank: 5, name: 'الأهلي', stat: '3 ألقاب', aliases: ['ahli', 'الراقي', 'الاهلي'] },
+                { rank: 6, name: 'الاتفاق', stat: 'لقبان', aliases: ['ettifaq'] },
+                { rank: 7, name: 'الفتح', stat: 'لقب واحد', aliases: ['fateh'] },
+                { rank: 8, name: 'التعاون', stat: 'أحد الكبار (كأس الملك)', aliases: ['taawoun'] },
+                { rank: 9, name: 'الفيصلي', stat: 'أبطال كأس الملك 2021', aliases: ['faisaly'] },
+                { rank: 10, name: 'القادسية', stat: 'بطل كأس ولي العهد سابقاً', aliases: ['qadsiah'] }
+            ]},
+            { id: 'fb-10', category: 'football', title: 'أكثر الأندية فوزاً بالدوري الإسباني', statLabel: 'عدد الألقاب', items: [
+                { rank: 1, name: 'ريال مدريد', stat: '36 لقباً', aliases: ['real madrid', 'الريال'] },
+                { rank: 2, name: 'برشلونة', stat: '27 لقباً', aliases: ['barcelona', 'barca'] },
+                { rank: 3, name: 'أتلتيكو مدريد', stat: '11 لقباً', aliases: ['atletico madrid', 'اتلتيكو'] },
+                { rank: 4, name: 'أتلتيك بيلباو', stat: '8 ألقاب', aliases: ['athletic bilbao', 'بيلباو'] },
+                { rank: 5, name: 'فالنسيا', stat: '6 ألقاب', aliases: ['valencia'] },
+                { rank: 6, name: 'ريال سوسيداد', stat: 'لقبان', aliases: ['real sociedad', 'سوسيداد'] },
+                { rank: 7, name: 'ديبورتيفو لاكورونيا', stat: 'لقب واحد', aliases: ['deportivo'] },
+                { rank: 8, name: 'إشبيلية', stat: 'لقب واحد', aliases: ['sevilla', 'اشبيليه'] },
+                { rank: 9, name: 'ريال بيتيس', stat: 'لقب واحد', aliases: ['betis'] },
+                { rank: 10, name: 'فياريال', stat: 'بطل الدوري الأوروبي', aliases: ['villarreal'] }
+            ]},
+            { id: 'fb-11', category: 'football', title: 'أكثر الأندية فوزاً بالدوري الإيطالي', statLabel: 'عدد الألقاب', items: [
+                { rank: 1, name: 'يوفنتوس', stat: '36 لقباً', aliases: ['juventus', 'juve', 'اليوفي'] },
+                { rank: 2, name: 'إنتر ميلان', stat: '20 لقباً', aliases: ['inter', 'الانتر'] },
+                { rank: 3, name: 'ميلان', stat: '19 لقباً', aliases: ['milan', 'الميلان'] },
+                { rank: 4, name: 'جنوى', stat: '9 ألقاب', aliases: ['genoa'] },
+                { rank: 5, name: 'تورينو', stat: '7 ألقاب', aliases: ['torino'] },
+                { rank: 6, name: 'بولونيا', stat: '7 ألقاب', aliases: ['bologna'] },
+                { rank: 7, name: 'برو فيرتشيلي', stat: '7 ألقاب', aliases: ['pro vercelli'] },
+                { rank: 8, name: 'روما', stat: '3 ألقاب', aliases: ['roma'] },
+                { rank: 9, name: 'نابولي', stat: '3 ألقاب', aliases: ['napoli'] },
+                { rank: 10, name: 'لاتسيو', stat: 'لقبان', aliases: ['lazio'] }
+            ]},
+            { id: 'fb-12', category: 'football', title: 'أشهر حراس المرمى في التاريخ', statLabel: 'الجنسية / أبرز إنجاز', items: [
+                { rank: 1, name: 'ليف ياشين', stat: 'الحارس الوحيد بالكرة الذهبية', aliases: ['yashin', 'ياشين'] },
+                { rank: 2, name: 'جانلويجي بوفون', stat: 'بطل العالم 2006 (إيطاليا)', aliases: ['buffon', 'بوفون'] },
+                { rank: 3, name: 'إيكر كاسياس', stat: 'بطل العالم وأوروبا (إسبانيا)', aliases: ['casillas', 'كاسياس'] },
+                { rank: 4, name: 'مانويل نوير', stat: 'بطل العالم 2014 (ألمانيا)', aliases: ['neuer', 'نوير'] },
+                { rank: 5, name: 'أوليفر كان', stat: 'أفضل لاعب بمونديال 2002', aliases: ['kahn', 'اوليفر كان'] },
+                { rank: 6, name: 'بيتر شمايكل', stat: 'أسطورة مانشستر يونايتد', aliases: ['schmeichel', 'شمايكل'] },
+                { rank: 7, name: 'بيتر تشيك', stat: 'أكثر كلين شيت بالبريميرليغ', aliases: ['cech', 'تشيك'] },
+                { rank: 8, name: 'تيبو كورتوا', stat: 'نجم ريال مدريد وبلجيكا', aliases: ['courtois', 'كورتوا'] },
+                { rank: 9, name: 'إدوين فان دير سار', stat: 'أسطورة هولندا ويونايتد', aliases: ['van der sar', 'فان دير سار'] },
+                { rank: 10, name: 'ديدا', stat: 'بطل أوروبا مع ميلان', aliases: ['dida'] }
+            ]},
+            { id: 'fb-13', category: 'football', title: 'أكبر ملاعب كرة القدم سعة في العالم', statLabel: 'السعة التقريبية', items: [
+                { rank: 1, name: 'رونغرادو 1 مايو', stat: '114,000 متفرج - كوريا ش', aliases: ['rungrado'] },
+                { rank: 2, name: 'كامب نو', stat: '105,000 بعد التطوير - برشلونة', aliases: ['camp nou', 'الكامب نو'] },
+                { rank: 3, name: 'سوكر سيتي', stat: '94,736 متفرج - جنوب أفريقيا', aliases: ['soccer city'] },
+                { rank: 4, name: 'ويمبلي', stat: '90,000 متفرج - لندن', aliases: ['wembley', 'ويمبلي'] },
+                { rank: 5, name: 'لوسيل', stat: '88,966 متفرج - قطر', aliases: ['lusail', 'ملعب لوسيل'] },
+                { rank: 6, name: 'أزتيكا', stat: '87,523 متفرج - المكسيك', aliases: ['azteca', 'ازتيكا'] },
+                { rank: 7, name: 'برج العرب', stat: '86,000 متفرج - مصر', aliases: ['borg el arab'] },
+                { rank: 8, name: 'سانتياغو برنابيو', stat: '85,000 متفرج - مدريد', aliases: ['bernabeu', 'البرنابيو'] },
+                { rank: 9, name: 'سان سيرو', stat: '80,018 متفرج - ميلانو', aliases: ['san siro', 'جوزيبي مياتزا'] },
+                { rank: 10, name: 'سيغنال إيدونا بارك', stat: '81,365 متفرج - دورتموند', aliases: ['signal iduna', 'دورتموند'] }
+            ]},
+            { id: 'fb-14', category: 'football', title: 'أكثر اللاعبين مشاركة في المباريات الدولية', statLabel: 'عدد المباريات الدولية', items: [
+                { rank: 1, name: 'كريستيانو رونالدو', stat: '+215 مباراة - البرتغال', aliases: ['ronaldo', 'cr7'] },
+                { rank: 2, name: 'بدر المطوع', stat: '196 مباراة - الكويت', aliases: ['bader al mutawa', 'المطوع'] },
+                { rank: 3, name: 'سوه تشين آن', stat: '195 مباراة - ماليزيا', aliases: ['soh chin ann'] },
+                { rank: 4, name: 'ليونيل ميسي', stat: '+189 مباراة - الأرجنتين', aliases: ['messi', 'ميسي'] },
+                { rank: 5, name: 'أحمد حسن', stat: '184 مباراة - مصر', aliases: ['ahmed hassan', 'الصقر'] },
+                { rank: 6, name: 'أحمد مبارك كانو', stat: '183 مباراة - عمان', aliases: ['kano', 'كانو'] },
+                { rank: 7, name: 'سيرخيو راموس', stat: '180 مباراة - إسبانيا', aliases: ['ramos', 'راموس'] },
+                { rank: 8, name: 'أندريس غواردادو', stat: '180 مباراة - المكسيك', aliases: ['guardado'] },
+                { rank: 9, name: 'محمد الدعيع', stat: '178 مباراة - السعودية', aliases: ['al deayea', 'الدعيع'] },
+                { rank: 10, name: 'لوكا مودريتش', stat: '+180 مباراة - كرواتيا', aliases: ['modric', 'مودريتش'] }
+            ]},
+            { id: 'fb-15', category: 'football', title: 'أكثر المنتخبات العربية تتويجاً بكأس آسيا وأفريقيا', statLabel: 'عدد الألقاب القارية', items: [
+                { rank: 1, name: 'مصر', stat: '7 ألقاب أمم أفريقيا', aliases: ['egypt'] },
+                { rank: 2, name: 'السعودية', stat: '3 ألقاب كأس آسيا', aliases: ['saudi', 'ksa'] },
+                { rank: 3, name: 'الجزائر', stat: 'لقبان أمم أفريقيا', aliases: ['algeria'] },
+                { rank: 4, name: 'قطر', stat: 'لقبان كأس آسيا', aliases: ['qatar'] },
+                { rank: 5, name: 'تونس', stat: 'لقب واحد أمم أفريقيا', aliases: ['tunisia'] },
+                { rank: 6, name: 'المغرب', stat: 'لقب واحد أمم أفريقيا', aliases: ['morocco'] },
+                { rank: 7, name: 'العراق', stat: 'لقب واحد كأس آسيا', aliases: ['iraq'] },
+                { rank: 8, name: 'الكويت', stat: 'لقب واحد كأس آسيا', aliases: ['kuwait'] },
+                { rank: 9, name: 'السودان', stat: 'لقب واحد أمم أفريقيا', aliases: ['sudan'] },
+                { rank: 10, name: 'الأردن', stat: 'وصيف كأس آسيا 2023', aliases: ['jordan', 'الاردن'] }
+            ]},
+            { id: 'fb-16', category: 'football', title: 'أغلى الأندية قيمة سوقية في العالم', statLabel: 'القيمة السوقية التقريبية', items: [
+                { rank: 1, name: 'ريال مدريد', stat: '€1.3B+', aliases: ['real madrid'] },
+                { rank: 2, name: 'مانشستر سيتي', stat: '€1.2B+', aliases: ['man city'] },
+                { rank: 3, name: 'آرسنال', stat: '€1.1B+', aliases: ['arsenal'] },
+                { rank: 4, name: 'برشلونة', stat: '€950M+', aliases: ['barcelona'] },
+                { rank: 5, name: 'تشيلسي', stat: '€950M+', aliases: ['chelsea'] },
+                { rank: 6, name: 'بايرن ميونخ', stat: '€930M+', aliases: ['bayern'] },
+                { rank: 7, name: 'ليفربول', stat: '€920M+', aliases: ['liverpool'] },
+                { rank: 8, name: 'باريس سان جيرمان', stat: '€890M+', aliases: ['psg', 'باريس'] },
+                { rank: 9, name: 'مانشستر يونايتد', stat: '€850M+', aliases: ['man utd'] },
+                { rank: 10, name: 'توتنهام', stat: '€780M+', aliases: ['tottenham', 'spurs'] }
+            ]},
+            { id: 'fb-17', category: 'football', title: 'أكثر المدربين فوزاً بدوري أبطال أوروبا', statLabel: 'عدد الألقاب', items: [
+                { rank: 1, name: 'كارلو أنشيلوتي', stat: '5 ألقاب', aliases: ['ancelotti', 'انشيلوتي'] },
+                { rank: 2, name: 'زين الدين زيدان', stat: '3 ألقاب متتالية', aliases: ['zidane', 'زيدان'] },
+                { rank: 3, name: 'بيب غوارديولا', stat: '3 ألقاب', aliases: ['guardiola', 'غوارديولا', 'جوارديولا'] },
+                { rank: 4, name: 'بوب بيزلي', stat: '3 ألقاب', aliases: ['paisley', 'بيزلي'] },
+                { rank: 5, name: 'أوتمار هيتسفيلد', stat: 'لقبان', aliases: ['hitzfeld', 'هيتسفيلد'] },
+                { rank: 6, name: 'جوزيه مورينيو', stat: 'لقبان', aliases: ['mourinho', 'مورينيو', 'سبيشال ون'] },
+                { rank: 7, name: 'أليكس فيرغسون', stat: 'لقبان', aliases: ['ferguson', 'فيرغسون', 'السير'] },
+                { rank: 8, name: 'يوب هاينكس', stat: 'لقبان', aliases: ['heynckes', 'هاينكس'] },
+                { rank: 9, name: 'فيسنتي ديل بوسكي', stat: 'لقبان', aliases: ['del bosque', 'ديل بوسكي'] },
+                { rank: 10, name: 'آريغو ساكي', stat: 'لقبان', aliases: ['sacchi', 'ساكي'] }
+            ]},
+            { id: 'fb-18', category: 'football', title: 'أفضل اللاعبين العرب في تاريخ الكرة', statLabel: 'الجنسية / أبرز نادٍ', items: [
+                { rank: 1, name: 'محمد صلاح', stat: 'مصر - ليفربول', aliases: ['salah', 'صلاح', 'مو صلاح'] },
+                { rank: 2, name: 'رياض محرز', stat: 'الجزائر - مانشستر سيتي', aliases: ['mahrez', 'محرز'] },
+                { rank: 3, name: 'أشرف حكيمي', stat: 'المغرب - باريس سان جيرمان', aliases: ['hakimi', 'حكيمي'] },
+                { rank: 4, name: 'رابح ماجر', stat: 'الجزائر - بورتو', aliases: ['madjer', 'ماجر'] },
+                { rank: 5, name: 'سامي الجابر', stat: 'السعودية - الهلال', aliases: ['sami al jaber', 'الجابر'] },
+                { rank: 6, name: 'ماجد عبدالله', stat: 'السعودية - النصر', aliases: ['majed abdullah', 'ماجد'] },
+                { rank: 7, name: 'محمد أبو تريكة', stat: 'مصر - الأهلي', aliases: ['aboutrika', 'تريكه'] },
+                { rank: 8, name: 'سالم الدوسري', stat: 'السعودية - الهلال', aliases: ['salem', 'سالم'] },
+                { rank: 9, name: 'ياسين بونو', stat: 'المغرب - الهلال', aliases: ['bono', 'بونو'] },
+                { rank: 10, name: 'عمر السومة', stat: 'سوريا - الأهلي', aliases: ['soma', 'السومه'] }
+            ]},
+
+            // ================= 2. أفلام ومسلسلات وأنمي (17 لعبة) =================
+            { id: 'mv-1', category: 'movies', title: 'أعلى الأفلام إيرادات في التاريخ', statLabel: 'إيرادات شباك التذاكر', items: [
+                { rank: 1, name: 'أفاتار', stat: '$2.92B', aliases: ['avatar', 'افاتار'] },
+                { rank: 2, name: 'أفنجرز إند جيم', stat: '$2.79B', aliases: ['endgame', 'avengers endgame', 'اند جيم'] },
+                { rank: 3, name: 'أفاتار 2', stat: '$2.32B', aliases: ['avatar 2', 'way of water'] },
+                { rank: 4, name: 'تايتانيك', stat: '$2.26B', aliases: ['titanic', 'تيتانيك'] },
+                { rank: 5, name: 'حرب النجوم القوة تنهض', stat: '$2.07B', aliases: ['star wars', 'حرب النجوم'] },
+                { rank: 6, name: 'أفنجرز إنفينيتي وور', stat: '$2.05B', aliases: ['infinity war', 'انفينيتي وور'] },
+                { rank: 7, name: 'سبايدرمان لا طريق للمنزل', stat: '$1.92B', aliases: ['no way home', 'spiderman'] },
+                { rank: 8, name: 'إنسايد أوت 2', stat: '$1.69B', aliases: ['inside out 2', 'انسايد اوت 2'] },
+                { rank: 9, name: 'العالم الجوراسي', stat: '$1.67B', aliases: ['jurassic world', 'جوراسيك وورلد'] },
+                { rank: 10, name: 'الأسد الملك', stat: '$1.66B', aliases: ['lion king', 'الاسد الملك'] }
+            ]},
+            { id: 'mv-2', category: 'movies', title: 'أكثر الأفلام فوزاً بالأوسكار', statLabel: 'عدد الجوائز', items: [
+                { rank: 1, name: 'بن هور', stat: '11 جائزة (1959)', aliases: ['ben hur'] },
+                { rank: 2, name: 'تايتانيك', stat: '11 جائزة (1997)', aliases: ['titanic'] },
+                { rank: 3, name: 'سيد الخواتم عودة الملك', stat: '11 جائزة (2003)', aliases: ['lord of the rings', 'سيد الخواتم'] },
+                { rank: 4, name: 'قصة الحي الغربي', stat: '10 جوائز (1961)', aliases: ['west side story'] },
+                { rank: 5, name: 'جيجي', stat: '9 جوائز (1958)', aliases: ['gigi'] },
+                { rank: 6, name: 'الإمبراطور الأخير', stat: '9 جوائز (1987)', aliases: ['last emperor'] },
+                { rank: 7, name: 'المريض الإنجليزي', stat: '9 جوائز (1996)', aliases: ['english patient'] },
+                { rank: 8, name: 'أماديوس', stat: '8 جوائز (1984)', aliases: ['amadeus'] },
+                { rank: 9, name: 'غاندي', stat: '8 جوائز (1982)', aliases: ['gandhi'] },
+                { rank: 10, name: 'أوبنهايمر', stat: '7 جوائز (2024)', aliases: ['oppenheimer', 'اوبنهايمر'] }
+            ]},
+            { id: 'mv-3', category: 'movies', title: 'أفضل المسلسلات تقييماً في IMDb', statLabel: 'التقييم', items: [
+                { rank: 1, name: 'بريكنغ باد', stat: '9.5 / 10', aliases: ['breaking bad', 'بريكنج باد'] },
+                { rank: 2, name: 'تشيرنوبل', stat: '9.3 / 10', aliases: ['chernobyl'] },
+                { rank: 3, name: 'ذا واير', stat: '9.3 / 10', aliases: ['the wire'] },
+                { rank: 4, name: 'غيم أوف ثرونز', stat: '9.2 / 10', aliases: ['got', 'game of thrones', 'صراع العروش'] },
+                { rank: 5, name: 'آل سوبرانو', stat: '9.2 / 10', aliases: ['sopranos', 'سوبرانو'] },
+                { rank: 6, name: 'شيرلوك', stat: '9.1 / 10', aliases: ['sherlock'] },
+                { rank: 7, name: 'بيتر كول سول', stat: '9.0 / 10', aliases: ['better call saul'] },
+                { rank: 8, name: 'ذا أوفيس', stat: '9.0 / 10', aliases: ['the office', 'اوفيس'] },
+                { rank: 9, name: 'فريندز', stat: '8.9 / 10', aliases: ['friends', 'فرندز'] },
+                { rank: 10, name: 'بيكي بلايندرز', stat: '8.8 / 10', aliases: ['peaky blinders', 'بيكي'] }
+            ]},
+            { id: 'mv-4', category: 'movies', title: 'أشهر شخصيات مارفل السينمائية', statLabel: 'الهوية / السلاح', items: [
+                { rank: 1, name: 'آيرون مان', stat: 'توني ستارك', aliases: ['iron man', 'ايرون مان'] },
+                { rank: 2, name: 'سبايدرمان', stat: 'بيتر باركر', aliases: ['spiderman', 'spider man'] },
+                { rank: 3, name: 'كابتن أمريكا', stat: 'ستيف روجرز', aliases: ['captain america'] },
+                { rank: 4, name: 'ثور', stat: 'إله الرعد', aliases: ['thor'] },
+                { rank: 5, name: 'هالك', stat: 'بروس بانر', aliases: ['hulk', 'هلك'] },
+                { rank: 6, name: 'بلاك ويدو', stat: 'ناتاشا رومانوف', aliases: ['black widow'] },
+                { rank: 7, name: 'دكتور سترينج', stat: 'حجر الزمن', aliases: ['doctor strange'] },
+                { rank: 8, name: 'ثانوس', stat: 'أحجار اللانهاية', aliases: ['thanos'] },
+                { rank: 9, name: 'بلاك بانثر', stat: 'ملك واكاندا', aliases: ['black panther'] },
+                { rank: 10, name: 'لوكي', stat: 'إله الخداع', aliases: ['loki'] }
+            ]},
+            { id: 'mv-5', category: 'movies', title: 'أشهر شخصيات عالم DC', statLabel: 'المدينة / الوصف', items: [
+                { rank: 1, name: 'باتمان', stat: 'بروس واين - غوثام', aliases: ['batman'] },
+                { rank: 2, name: 'سوبرمان', stat: 'كلارك كينت - متروبوليس', aliases: ['superman'] },
+                { rank: 3, name: 'الجوكر', stat: 'أمير الجريمة', aliases: ['joker'] },
+                { rank: 4, name: 'ووندر وومان', stat: 'ديانا برينس', aliases: ['wonder woman'] },
+                { rank: 5, name: 'فلاش', stat: 'باري ألين', aliases: ['flash'] },
+                { rank: 6, name: 'أكوامان', stat: 'ملك أتلانتس', aliases: ['aquaman'] },
+                { rank: 7, name: 'هارلي كوين', stat: 'هارلين كوينزل', aliases: ['harley quinn'] },
+                { rank: 8, name: 'غرين لانترن', stat: 'هال جوردان', aliases: ['green lantern'] },
+                { rank: 9, name: 'روبن', stat: 'مساعد باتمان', aliases: ['robin'] },
+                { rank: 10, name: 'بلاك آدم', stat: 'تيث آدم', aliases: ['black adam'] }
+            ]},
+            { id: 'mv-6', category: 'movies', title: 'أشهر أفلام الأنمي العالمية', statLabel: 'الاستوديو / السنة', items: [
+                { rank: 1, name: 'المخطوفة', stat: 'غيبلي - 2001', aliases: ['spirited away'] },
+                { rank: 2, name: 'اسمك', stat: 'شينكاي - 2016', aliases: ['your name'] },
+                { rank: 3, name: 'قاتل الشياطين القطار', stat: 'يوفوتابل - 2020', aliases: ['demon slayer', 'mugen train'] },
+                { rank: 4, name: 'قلعة هاول المتحركة', stat: 'غيبلي - 2004', aliases: ['howls moving castle'] },
+                { rank: 5, name: 'جاري توتورو', stat: 'غيبلي - 1988', aliases: ['totoro'] },
+                { rank: 6, name: 'الأميرة مونونوكي', stat: 'غيبلي - 1997', aliases: ['mononoke'] },
+                { rank: 7, name: 'صوت صامت', stat: 'كيوتو - 2016', aliases: ['a silent voice'] },
+                { rank: 8, name: 'أكيرا', stat: '1988', aliases: ['akira'] },
+                { rank: 9, name: 'قبر اليراعات', stat: 'غيبلي - 1988', aliases: ['grave of the fireflies'] },
+                { rank: 10, name: 'ون بيس فيلم ريد', stat: 'توي - 2022', aliases: ['one piece red', 'film red'] }
+            ]},
+            { id: 'mv-7', category: 'movies', title: 'أكثر سلاسل المانجا مبيعاً في التاريخ', statLabel: 'النسخ المباعة', items: [
+                { rank: 1, name: 'ون بيس', stat: '+516 مليون نسخة', aliases: ['one piece'] },
+                { rank: 2, name: 'غولغو 13', stat: '+300 مليون نسخة', aliases: ['golgo 13'] },
+                { rank: 3, name: 'دراغون بول', stat: '+260 مليون نسخة', aliases: ['dragon ball'] },
+                { rank: 4, name: 'المحقق كونان', stat: '+270 مليون نسخة', aliases: ['conan', 'detective conan', 'كونان'] },
+                { rank: 5, name: 'ناروتو', stat: '+250 مليون نسخة', aliases: ['naruto'] },
+                { rank: 6, name: 'دورايمون', stat: '+250 مليون نسخة', aliases: ['doraemon'] },
+                { rank: 7, name: 'سلام دانك', stat: '+170 مليون نسخة', aliases: ['slam dunk'] },
+                { rank: 8, name: 'قاتل الشياطين', stat: '+150 مليون نسخة', aliases: ['demon slayer'] },
+                { rank: 9, name: 'هجوم العمالقة', stat: '+140 مليون نسخة', aliases: ['aot', 'attack on titan'] },
+                { rank: 10, name: 'بليتش', stat: '+130 مليون نسخة', aliases: ['bleach'] }
+            ]},
+            { id: 'mv-8', category: 'movies', title: 'أعلى المكافآت في ون بيس (أشهرها)', statLabel: 'قيمة المكافأة بالبيري', items: [
+                { rank: 1, name: 'غول دي روجر', stat: '5.56 مليار بيري', aliases: ['roger', 'روجر'] },
+                { rank: 2, name: 'اللحية البيضاء', stat: '5.04 مليار بيري', aliases: ['whitebeard', 'وايت بيرد'] },
+                { rank: 3, name: 'كايدو', stat: '4.61 مليار بيري', aliases: ['kaido'] },
+                { rank: 4, name: 'بيغ مام', stat: '4.38 مليار بيري', aliases: ['big mom'] },
+                { rank: 5, name: 'شانكس', stat: '4.04 مليار بيري', aliases: ['shanks'] },
+                { rank: 6, name: 'اللحية السوداء', stat: '3.99 مليار بيري', aliases: ['blackbeard', 'تيتش'] },
+                { rank: 7, name: 'ميهوك', stat: '3.59 مليار بيري', aliases: ['mihawk'] },
+                { rank: 8, name: 'باغي', stat: '3.18 مليار بيري', aliases: ['buggy'] },
+                { rank: 9, name: 'لوفي', stat: '3.00 مليار بيري', aliases: ['luffy'] },
+                { rank: 10, name: 'ترافالغار لاو', stat: '3.00 مليار بيري', aliases: ['law', 'لاو'] }
+            ]},
+            { id: 'mv-9', category: 'movies', title: 'أشهر شخصيات ناروتو', statLabel: 'القرية / اللقب', items: [
+                { rank: 1, name: 'ناروتو أوزوماكي', stat: 'الهوكاغي السابع', aliases: ['naruto', 'ناروتو'] },
+                { rank: 2, name: 'ساسكي أوتشيها', stat: 'وريث الشارينغان', aliases: ['sasuke', 'ساسكي'] },
+                { rank: 3, name: 'إيتاتشي أوتشيها', stat: 'عبقري عشيرة أوتشيها', aliases: ['itachi', 'ايتاتشي'] },
+                { rank: 4, name: 'كاكاشي هاتاكي', stat: 'النينجا الناسخ', aliases: ['kakashi', 'كاكاشي'] },
+                { rank: 5, name: 'مادارا أوتشيها', stat: 'أسطورة أوتشيها', aliases: ['madara', 'مادارا'] },
+                { rank: 6, name: 'جيرايا', stat: 'الناسك المنحرف', aliases: ['jiraiya', 'جيرايا'] },
+                { rank: 7, name: 'ميناتو ناميكازي', stat: 'وميض كونوها الأصفر', aliases: ['minato', 'ميناتو'] },
+                { rank: 8, name: 'أوبيتو أوتشيها', stat: 'مؤسس الأكاتسوكي المقنّع', aliases: ['obito', 'اوبيتو'] },
+                { rank: 9, name: 'باين', stat: 'زعيم الأكاتسوكي', aliases: ['pain', 'nagato'] },
+                { rank: 10, name: 'غارا', stat: 'الكازيكاغي الخامس', aliases: ['gaara', 'غارا'] }
+            ]},
+            { id: 'mv-10', category: 'movies', title: 'أشهر شخصيات هجوم العمالقة', statLabel: 'الدور / العملاق', items: [
+                { rank: 1, name: 'إيرين ييغر', stat: 'العملاق المؤسس والمهاجم', aliases: ['eren', 'ايرين'] },
+                { rank: 2, name: 'ليفاي أكرمان', stat: 'أقوى جندي في البشرية', aliases: ['levi', 'ليفاي'] },
+                { rank: 3, name: 'ميكاسا أكرمان', stat: 'نخبة فيلق الاستطلاع', aliases: ['mikasa', 'ميكاسا'] },
+                { rank: 4, name: 'إروين سميث', stat: 'قائد فيلق الاستطلاع', aliases: ['erwin', 'اروين'] },
+                { rank: 5, name: 'أرمين أرليرت', stat: 'العملاق الضخم', aliases: ['armin', 'ارمين'] },
+                { rank: 6, name: 'راينر براون', stat: 'العملاق المدرع', aliases: ['reiner', 'راينر'] },
+                { rank: 7, name: 'زيكي ييغر', stat: 'العملاق القرد', aliases: ['zeke', 'زيكي'] },
+                { rank: 8, name: 'آني ليونهارت', stat: 'العملاق الأنثى', aliases: ['annie', 'اني'] },
+                { rank: 9, name: 'هانجي زوي', stat: 'عالمة العمالقة', aliases: ['hange', 'هانجي'] },
+                { rank: 10, name: 'جان كيرشتاين', stat: 'فيلق الاستطلاع', aliases: ['jean', 'جان'] }
+            ]},
+            { id: 'mv-11', category: 'movies', title: 'أفضل أفلام ديزني وبيكسار أنيميشن', statLabel: 'الشركة / السنة', items: [
+                { rank: 1, name: 'الأسد الملك', stat: 'Disney - 1994', aliases: ['lion king'] },
+                { rank: 2, name: 'حكاية لعبة', stat: 'Pixar - 1995', aliases: ['toy story'] },
+                { rank: 3, name: 'البحث عن نيمو', stat: 'Pixar - 2003', aliases: ['finding nemo', 'نيمو'] },
+                { rank: 4, name: 'شركة المرعبين المحدودة', stat: 'Pixar - 2001', aliases: ['monsters inc'] },
+                { rank: 5, name: 'فروزن', stat: 'Disney - 2013', aliases: ['frozen'] },
+                { rank: 6, name: 'أب (Up)', stat: 'Pixar - 2009', aliases: ['up'] },
+                { rank: 7, name: 'كوكو', stat: 'Pixar - 2017', aliases: ['coco'] },
+                { rank: 8, name: 'وول إي', stat: 'Pixar - 2008', aliases: ['wall e', 'wall-e'] },
+                { rank: 9, name: 'خلطة بيطة بالصلصة', stat: 'Pixar - 2007', aliases: ['ratatouille', 'راتاتوي'] },
+                { rank: 10, name: 'علاء الدين', stat: 'Disney - 1992', aliases: ['aladdin'] }
+            ]},
+            { id: 'mv-12', category: 'movies', title: 'أعلى المسلسلات مشاهدة على نتفليكس', statLabel: 'النوع / اللغة', items: [
+                { rank: 1, name: 'لعبة الحبار', stat: 'إثارة - كوري', aliases: ['squid game'] },
+                { rank: 2, name: 'وينزداي', stat: 'كوميديا سوداء - إنجليزي', aliases: ['wednesday'] },
+                { rank: 3, name: 'سترينجر ثينقز', stat: 'خيال علمي - إنجليزي', aliases: ['stranger things'] },
+                { rank: 4, name: 'لا كاسا دي بابيل', stat: 'سرقة وإثارة - إسباني', aliases: ['money heist', 'la casa de papel'] },
+                { rank: 5, name: 'دامر', stat: 'جريمة واقعية - إنجليزي', aliases: ['dahmer'] },
+                { rank: 6, name: 'بريدجيرتون', stat: 'دراما تاريخية - إنجليزي', aliases: ['bridgerton'] },
+                { rank: 7, name: 'ذا ويتشر', stat: 'فانتازيا - إنجليزي', aliases: ['the witcher'] },
+                { rank: 8, name: 'أوزارك', stat: 'جريمة ودراما - إنجليزي', aliases: ['ozark'] },
+                { rank: 9, name: 'ذا كراون', stat: 'سيرة ذاتية - إنجليزي', aliases: ['the crown'] },
+                { rank: 10, name: 'دارك', stat: 'خيال علمي - ألماني', aliases: ['dark'] }
+            ]},
+            { id: 'mv-13', category: 'movies', title: 'أشهر أفلام الرعب في تاريخ السينما', statLabel: 'سنة الإصدار', items: [
+                { rank: 1, name: 'طارد الأرواح الشريرة', stat: '1973', aliases: ['the exorcist'] },
+                { rank: 2, name: 'ذا شاينينغ', stat: '1980', aliases: ['the shining'] },
+                { rank: 3, name: 'ذا كونجورينغ', stat: '2013', aliases: ['the conjuring'] },
+                { rank: 4, name: 'إت (It)', stat: '2017', aliases: ['it'] },
+                { rank: 5, name: 'سايكو', stat: '1960', aliases: ['psycho'] },
+                { rank: 6, name: 'هالوين', stat: '1978', aliases: ['halloween'] },
+                { rank: 7, name: 'سو (Saw)', stat: '2004', aliases: ['saw'] },
+                { rank: 8, name: 'سكريم', stat: '1996', aliases: ['scream'] },
+                { rank: 9, name: 'هيريديتاري', stat: '2018', aliases: ['hereditary'] },
+                { rank: 10, name: 'غيت آوت', stat: '2017', aliases: ['get out'] }
+            ]},
+            { id: 'mv-14', category: 'movies', title: 'أشهر المخرجين في تاريخ السينما', statLabel: 'أبرز عمل', items: [
+                { rank: 1, name: 'كريستوفر نولان', stat: 'Interstellar / Inception', aliases: ['nolan', 'نولان'] },
+                { rank: 2, name: 'ستيفن سبيلبرغ', stat: 'Jurassic Park / Schindler', aliases: ['spielberg', 'سبيلبرغ'] },
+                { rank: 3, name: 'مارتن سكورسيزي', stat: 'Goodfellas / Wolf of Wall St', aliases: ['scorsese', 'سكورسيزي'] },
+                { rank: 4, name: 'كوينتن تارانتينو', stat: 'Pulp Fiction', aliases: ['tarantino', 'تارانتينو'] },
+                { rank: 5, name: 'جيمس كاميرون', stat: 'Avatar / Titanic', aliases: ['cameron', 'كاميرون'] },
+                { rank: 6, name: 'ستانلي كوبريك', stat: 'The Shining / 2001', aliases: ['kubrick', 'كوبريك'] },
+                { rank: 7, name: 'ألفريد هيتشكوك', stat: 'Psycho / Vertigo', aliases: ['hitchcock', 'هيتشكوك'] },
+                { rank: 8, name: 'ديفيد فينشر', stat: 'Fight Club / Se7en', aliases: ['fincher', 'فينشر'] },
+                { rank: 9, name: 'فرانسيس فورد كوبولا', stat: 'The Godfather', aliases: ['coppola', 'كوبولا'] },
+                { rank: 10, name: 'هاياو ميازاكي', stat: 'Spirited Away', aliases: ['miyazaki', 'ميازاكي'] }
+            ]},
+            { id: 'mv-15', category: 'movies', title: 'أشهر سلاسل الأفلام العالمية', statLabel: 'الشركة / البطولة', items: [
+                { rank: 1, name: 'هاري بوتر', stat: 'Warner Bros', aliases: ['harry potter'] },
+                { rank: 2, name: 'سيد الخواتم', stat: 'New Line / WB', aliases: ['lord of the rings', 'lotr'] },
+                { rank: 3, name: 'حرب النجوم', stat: 'Lucasfilm / Disney', aliases: ['star wars'] },
+                { rank: 4, name: 'السرعة والغضب', stat: 'Universal', aliases: ['fast and furious', 'fast'] },
+                { rank: 5, name: 'جيمس بوند', stat: '007', aliases: ['james bond', '007'] },
+                { rank: 6, name: 'مهمة مستحيلة', stat: 'Tom Cruise', aliases: ['mission impossible'] },
+                { rank: 7, name: 'جون ويك', stat: 'Keanu Reeves', aliases: ['john wick'] },
+                { rank: 8, name: 'قراصنة الكاريبي', stat: 'Johnny Depp', aliases: ['pirates of the caribbean'] },
+                { rank: 9, name: 'باتمان فارس الظلام', stat: 'Christian Bale', aliases: ['dark knight', 'batman'] },
+                { rank: 10, name: 'ماتريكس', stat: 'The Wachowskis', aliases: ['matrix', 'the matrix'] }
+            ]},
+            { id: 'mv-16', category: 'movies', title: 'أشهر الأنميات الجديدة والحديثة (2019+)', statLabel: 'التصنيف', items: [
+                { rank: 1, name: 'جوجوتسو كايسن', stat: 'أكشن وخارق للطبيعة', aliases: ['jujutsu kaisen', 'jjk'] },
+                { rank: 2, name: 'سولو ليفلينج', stat: 'أكشن وفانتازيا', aliases: ['solo leveling'] },
+                { rank: 3, name: 'قاتل الشياطين', stat: 'أكشن وتاريخي', aliases: ['demon slayer'] },
+                { rank: 4, name: 'رجل المنشار', stat: 'أكشن ورعب', aliases: ['chainsaw man'] },
+                { rank: 5, name: 'سباي إكس فاميلي', stat: 'كوميديا وأكشن', aliases: ['spy x family'] },
+                { rank: 6, name: 'بلو لوك', stat: 'رياضة (كرة قدم)', aliases: ['blue lock'] },
+                { rank: 7, name: 'فريرين', stat: 'فانتازيا ومغامرات', aliases: ['frieren'] },
+                { rank: 8, name: 'كايغو رقم 8', stat: 'خيال علمي وأكشن', aliases: ['kaiju no 8'] },
+                { rank: 9, name: 'فينلاند ساغا', stat: 'تاريخي وفايكنغ', aliases: ['vinland saga'] },
+                { rank: 10, name: 'دان دا دان', stat: 'كوميديا وخارق للطبيعة', aliases: ['dandadan'] }
+            ]},
+            { id: 'mv-17', category: 'movies', title: 'أشهر المسلسلات الكوميدية العالمية', statLabel: 'الشبكة / المدة', items: [
+                { rank: 1, name: 'فريندز', stat: '10 مواسم', aliases: ['friends'] },
+                { rank: 2, name: 'ذا أوفيس', stat: '9 مواسم', aliases: ['the office'] },
+                { rank: 3, name: 'كيف قابلت أمكم', stat: '9 مواسم', aliases: ['himym', 'how i met your mother'] },
+                { rank: 4, name: 'مودرن فاميلي', stat: '11 موسماً', aliases: ['modern family'] },
+                { rank: 5, name: 'بروكلين ناين ناين', stat: '8 مواسم', aliases: ['brooklyn 99', 'b99'] },
+                { rank: 6, name: 'ساينفيلد', stat: '9 مواسم', aliases: ['seinfeld'] },
+                { rank: 7, name: 'نظرية الانفجار العظيم', stat: '12 موسماً', aliases: ['big bang theory'] },
+                { rank: 8, name: 'مستر بين', stat: 'كلاسيكي بريطاني', aliases: ['mr bean'] },
+                { rank: 9, name: 'تيد لاسو', stat: '3 مواسم', aliases: ['ted lasso'] },
+                { rank: 10, name: 'توم وجيري', stat: 'كلاسيكي كرتون', aliases: ['tom and jerry'] }
+            ]},
+
+            // ================= 3. ألعاب الفيديو (17 لعبة) =================
+            { id: 'gm-1', category: 'games', title: 'أكثر 10 ألعاب مبيعاً في التاريخ', statLabel: 'المبيعات التقريبية', items: [
+                { rank: 1, name: 'ماينكرافت', stat: '+300 مليون نسخة', aliases: ['minecraft', 'ماين'] },
+                { rank: 2, name: 'جراند ثيفت أوتو 5', stat: '+205 مليون نسخة', aliases: ['gta 5', 'gta v', 'قراند'] },
+                { rank: 3, name: 'تتريس', stat: '+100 مليون نسخة', aliases: ['tetris'] },
+                { rank: 4, name: 'وي سبورتس', stat: '82.9 مليون نسخة', aliases: ['wii sports'] },
+                { rank: 5, name: 'ببجي', stat: '75 مليون نسخة', aliases: ['pubg', 'بوبجي'] },
+                { rank: 6, name: 'ماريو كارت 8', stat: '+72 مليون نسخة', aliases: ['mario kart 8', 'mario kart'] },
+                { rank: 7, name: 'ريد ديد رمبشن 2', stat: '+67 مليون نسخة', aliases: ['rdr2', 'red dead', 'ريد ديد'] },
+                { rank: 8, name: 'تيراريا', stat: '+58 مليون نسخة', aliases: ['terraria'] },
+                { rank: 9, name: 'سوبر ماريو بروس', stat: '58 مليون نسخة', aliases: ['super mario', 'mario'] },
+                { rank: 10, name: 'ذا ويتشر 3', stat: '+50 مليون نسخة', aliases: ['witcher 3', 'the witcher'] }
+            ]},
+            { id: 'gm-2', category: 'games', title: 'أكثر الألعاب شعبية ومبيعاً بالسعودية', statLabel: 'النوع', items: [
+                { rank: 1, name: 'ماينكرافت', stat: 'بقاء وإبداع', aliases: ['minecraft'] },
+                { rank: 2, name: 'جراند ثيفت أوتو 5', stat: 'عالم مفتوح', aliases: ['gta 5', 'قراند'] },
+                { rank: 3, name: 'كول أوف ديوتي', stat: 'تصويب جماعي', aliases: ['cod', 'call of duty', 'كود'] },
+                { rank: 4, name: 'فورتنايت', stat: 'باتل رويال', aliases: ['fortnite', 'فورت'] },
+                { rank: 5, name: 'فيفا', stat: 'كرة قدم (EA FC)', aliases: ['fifa', 'fc', 'ea fc'] },
+                { rank: 6, name: 'روكت ليق', stat: 'كرة سيارات', aliases: ['rocket league'] },
+                { rank: 7, name: 'أوفرواتش', stat: 'تصويب أبطال', aliases: ['overwatch'] },
+                { rank: 8, name: 'ريد ديد رمبشن 2', stat: 'عالم مفتوح وقصة', aliases: ['rdr2', 'red dead'] },
+                { rank: 9, name: 'إلدن رينج', stat: 'أكشن RPG', aliases: ['elden ring'] },
+                { rank: 10, name: 'روبلوكس', stat: 'منصة ألعاب', aliases: ['roblox'] }
+            ]},
+            { id: 'gm-3', category: 'games', title: 'أكثر سلاسل الألعاب مبيعاً في التاريخ', statLabel: 'إجمالي المبيعات', items: [
+                { rank: 1, name: 'ماريو', stat: '+850 مليون', aliases: ['mario'] },
+                { rank: 2, name: 'تتريس', stat: '+520 مليون', aliases: ['tetris'] },
+                { rank: 3, name: 'بوكيمون', stat: '+480 مليون', aliases: ['pokemon'] },
+                { rank: 4, name: 'جراند ثيفت أوتو', stat: '+430 مليون', aliases: ['gta', 'قراند'] },
+                { rank: 5, name: 'كول أوف ديوتي', stat: '+425 مليون', aliases: ['cod', 'كود'] },
+                { rank: 6, name: 'فيفا', stat: '+325 مليون', aliases: ['fifa', 'fc'] },
+                { rank: 7, name: 'ماينكرافت', stat: '+300 مليون', aliases: ['minecraft'] },
+                { rank: 8, name: 'ألعاب وي', stat: '+200 مليون', aliases: ['wii'] },
+                { rank: 9, name: 'ذا سيمز', stat: '+200 مليون', aliases: ['sims', 'the sims'] },
+                { rank: 10, name: 'أساسنز كريد', stat: '+200 مليون', aliases: ['assassins creed'] }
+            ]},
+            { id: 'gm-4', category: 'games', title: 'أشهر ألعاب الرعب', statLabel: 'الشركة / السنة', items: [
+                { rank: 1, name: 'ريزدنت إيفل', stat: 'Capcom - 1996', aliases: ['resident evil'] },
+                { rank: 2, name: 'سايلنت هيل', stat: 'Konami - 1999', aliases: ['silent hill'] },
+                { rank: 3, name: 'آوتلاست', stat: 'Red Barrels - 2013', aliases: ['outlast'] },
+                { rank: 4, name: 'ديد سبيس', stat: 'EA - 2008', aliases: ['dead space'] },
+                { rank: 5, name: 'أمنيجيا', stat: 'Frictional - 2010', aliases: ['amnesia'] },
+                { rank: 6, name: 'خمس ليالٍ في فريدي', stat: 'FNAF - 2014', aliases: ['fnaf', 'فريدي'] },
+                { rank: 7, name: 'ذي إيفل ويذن', stat: 'Tango - 2014', aliases: ['the evil within'] },
+                { rank: 8, name: 'آلين أيزوليشن', stat: 'SEGA - 2014', aliases: ['alien isolation'] },
+                { rank: 9, name: 'آلان ويك', stat: 'Remedy - 2010', aliases: ['alan wake'] },
+                { rank: 10, name: 'فازمو فوبيا', stat: 'Kinetic - 2020', aliases: ['phasmophobia'] }
+            ]},
+            { id: 'gm-5', category: 'games', title: 'أشهر شخصيات ألعاب الفيديو', statLabel: 'السلسلة', items: [
+                { rank: 1, name: 'ماريو', stat: 'Super Mario', aliases: ['mario'] },
+                { rank: 2, name: 'بيكاتشو', stat: 'Pokémon', aliases: ['pikachu'] },
+                { rank: 3, name: 'سونيك', stat: 'Sonic', aliases: ['sonic'] },
+                { rank: 4, name: 'لينك', stat: 'Zelda', aliases: ['link', 'زيلدا'] },
+                { rank: 5, name: 'كراتوس', stat: 'God of War', aliases: ['kratos'] },
+                { rank: 6, name: 'لارا كروفت', stat: 'Tomb Raider', aliases: ['lara croft'] },
+                { rank: 7, name: 'ماستر شيف', stat: 'Halo', aliases: ['master chief'] },
+                { rank: 8, name: 'ستيف', stat: 'Minecraft', aliases: ['steve'] },
+                { rank: 9, name: 'باك مان', stat: 'Pac-Man', aliases: ['pacman'] },
+                { rank: 10, name: 'آرثر مورغان', stat: 'Red Dead 2', aliases: ['arthur morgan'] }
+            ]},
+            { id: 'gm-6', category: 'games', title: 'أشهر ألعاب القتال', statLabel: 'الشركة المطورة', items: [
+                { rank: 1, name: 'تيكن', stat: 'Bandai Namco', aliases: ['tekken'] },
+                { rank: 2, name: 'مورتال كومبات', stat: 'NetherRealm', aliases: ['mortal kombat'] },
+                { rank: 3, name: 'ستريت فايتر', stat: 'Capcom', aliases: ['street fighter'] },
+                { rank: 4, name: 'سوبر سماش بروس', stat: 'Nintendo', aliases: ['smash', 'smash bros'] },
+                { rank: 5, name: 'إنجستس', stat: 'NetherRealm', aliases: ['injustice'] },
+                { rank: 6, name: 'دراغون بول فايترز', stat: 'Arc System', aliases: ['dragon ball', 'dbfz'] },
+                { rank: 7, name: 'ذا كينج أوف فايترز', stat: 'SNK', aliases: ['kof'] },
+                { rank: 8, name: 'سول كاليبر', stat: 'Bandai Namco', aliases: ['soulcalibur'] },
+                { rank: 9, name: 'غيلتي غير', stat: 'Arc System', aliases: ['guilty gear'] },
+                { rank: 10, name: 'براولهالا', stat: 'Ubisoft', aliases: ['brawlhalla'] }
+            ]},
+            { id: 'gm-7', category: 'games', title: 'أكثر أجهزة الألعاب (الكونسول) مبيعاً', statLabel: 'إجمالي المبيعات', items: [
+                { rank: 1, name: 'بلايستيشن 2', stat: '+155 مليون', aliases: ['ps2', 'playstation 2'] },
+                { rank: 2, name: 'نينتندو دي إس', stat: '154 مليون', aliases: ['nintendo ds', 'ds'] },
+                { rank: 3, name: 'نينتندو سويتش', stat: '+146 مليون', aliases: ['switch', 'سويتش'] },
+                { rank: 4, name: 'جيم بوي', stat: '118.6 مليون', aliases: ['game boy'] },
+                { rank: 5, name: 'بلايستيشن 4', stat: '117 مليون', aliases: ['ps4', 'playstation 4'] },
+                { rank: 6, name: 'بلايستيشن 1', stat: '102.5 مليون', aliases: ['ps1', 'playstation 1'] },
+                { rank: 7, name: 'نينتندو وي', stat: '101.6 مليون', aliases: ['wii'] },
+                { rank: 8, name: 'بلايستيشن 3', stat: '87.4 مليون', aliases: ['ps3'] },
+                { rank: 9, name: 'إكس بوكس 360', stat: '84 مليون', aliases: ['xbox 360'] },
+                { rank: 10, name: 'بي إس بي', stat: '80 مليون', aliases: ['psp'] }
+            ]},
+            { id: 'gm-8', category: 'games', title: 'أكثر ألعاب الأونلاين لاعبين حالياً/تاريخياً', statLabel: 'النوع', items: [
+                { rank: 1, name: 'روبلوكس', stat: 'منصة ألعاب', aliases: ['roblox'] },
+                { rank: 2, name: 'ماينكرافت', stat: 'بقاء وإبداع', aliases: ['minecraft'] },
+                { rank: 3, name: 'فورتنايت', stat: 'باتل رويال', aliases: ['fortnite'] },
+                { rank: 4, name: 'ليغ أوف ليجندز', stat: 'MOBA', aliases: ['lol', 'league of legends'] },
+                { rank: 5, name: 'كاونتر سترايك 2', stat: 'FPS تنافسي', aliases: ['cs2', 'csgo', 'counter strike'] },
+                { rank: 6, name: 'فالورانت', stat: 'FPS تكتيكي', aliases: ['valorant'] },
+                { rank: 7, name: 'دوتا 2', stat: 'MOBA', aliases: ['dota 2', 'dota'] },
+                { rank: 8, name: 'ببجي', stat: 'باتل رويال', aliases: ['pubg'] },
+                { rank: 9, name: 'أبيكس ليجندز', stat: 'باتل رويال', aliases: ['apex legends', 'apex'] },
+                { rank: 10, name: 'وورلد أوف ووركرافت', stat: 'MMORPG', aliases: ['wow', 'world of warcraft'] }
+            ]},
+            { id: 'gm-9', category: 'games', title: 'أعلى ألعاب الجوال إيراداً في التاريخ', statLabel: 'الشركة / النوع', items: [
+                { rank: 1, name: 'أونر أوف كينغز', stat: 'Tencent - MOBA', aliases: ['honor of kings'] },
+                { rank: 2, name: 'ببجي موبايل', stat: 'Tencent - باتل رويال', aliases: ['pubg mobile', 'ببجي'] },
+                { rank: 3, name: 'كاندي كراش', stat: 'King - ألغاز', aliases: ['candy crush'] },
+                { rank: 4, name: 'كلاش أوف كلانس', stat: 'Supercell - استراتيجية', aliases: ['coc', 'clash of clans'] },
+                { rank: 5, name: 'جينشين إمباكت', stat: 'HoYoverse - RPG', aliases: ['genshin impact', 'جينشين'] },
+                { rank: 6, name: 'بوكيمون غو', stat: 'Niantic - واقع معزز', aliases: ['pokemon go'] },
+                { rank: 7, name: 'فري فاير', stat: 'Garena - باتل رويال', aliases: ['free fire'] },
+                { rank: 8, name: 'كلاش رويال', stat: 'Supercell - بطاقات', aliases: ['clash royale'] },
+                { rank: 9, name: 'روبلوكس', stat: 'Roblox Corp', aliases: ['roblox'] },
+                { rank: 10, name: 'مونوبولي غو', stat: 'Scopely', aliases: ['monopoly go'] }
+            ]},
+            { id: 'gm-10', category: 'games', title: 'أشهر ألعاب الفائزة بلعبة العام (GOTY)', statLabel: 'سنة الفوز', items: [
+                { rank: 1, name: 'إلدن رينج', stat: '2022', aliases: ['elden ring'] },
+                { rank: 2, name: 'بالدورز غيت 3', stat: '2023', aliases: ['baldurs gate 3'] },
+                { rank: 3, name: 'غود أوف وور', stat: '2018', aliases: ['god of war', 'gow'] },
+                { rank: 4, name: 'ذا لاست أوف أس 2', stat: '2020', aliases: ['tlou2', 'last of us 2'] },
+                { rank: 5, name: 'سيكيرو', stat: '2019', aliases: ['sekiro'] },
+                { rank: 6, name: 'ذا ويتشر 3', stat: '2015', aliases: ['witcher 3'] },
+                { rank: 7, name: 'زيلدا بريث أوف ذا وايلد', stat: '2017', aliases: ['zelda', 'botw'] },
+                { rank: 8, name: 'إت تيكس تو', stat: '2021', aliases: ['it takes two'] },
+                { rank: 9, name: 'أوفرواتش', stat: '2016', aliases: ['overwatch'] },
+                { rank: 10, name: 'أسترو بوت', stat: '2024', aliases: ['astro bot'] }
+            ]},
+            { id: 'gm-11', category: 'games', title: 'أشهر ألعاب البقاء (Survival)', statLabel: 'أسلوب اللعب', items: [
+                { rank: 1, name: 'ماينكرافت', stat: 'مكعبات وبناء', aliases: ['minecraft'] },
+                { rank: 2, name: 'راست', stat: 'بقاء جماعي قاسي', aliases: ['rust'] },
+                { rank: 3, name: 'آرك سرفايفل', stat: 'ديناصورات وبقاء', aliases: ['ark'] },
+                { rank: 4, name: 'سابنوتيكا', stat: 'تحت الماء', aliases: ['subnautica'] },
+                { rank: 5, name: 'ذا فورست', stat: 'جزيرة مرعبة', aliases: ['the forest'] },
+                { rank: 6, name: 'فالهييم', stat: 'فايكنغ وبناء', aliases: ['valheim'] },
+                { rank: 7, name: 'داي زي', stat: 'زومبي وواقعية', aliases: ['dayz'] },
+                { rank: 8, name: 'دونت ستارف', stat: 'رسم كرتوني وبقاء', aliases: ['dont starve'] },
+                { rank: 9, name: 'تيراريا', stat: 'ثنائية الأبعاد', aliases: ['terraria'] },
+                { rank: 10, name: 'ذا لونغ دارك', stat: 'ثلوج وبرد قارس', aliases: ['the long dark'] }
+            ]},
+            { id: 'gm-12', category: 'games', title: 'أشهر ألعاب العالم المفتوح', statLabel: 'الشركة المطورة', items: [
+                { rank: 1, name: 'جراند ثيفت أوتو 5', stat: 'Rockstar', aliases: ['gta 5', 'قراند'] },
+                { rank: 2, name: 'ريد ديد رمبشن 2', stat: 'Rockstar', aliases: ['rdr2', 'ريد ديد'] },
+                { rank: 3, name: 'إلدن رينج', stat: 'FromSoftware', aliases: ['elden ring'] },
+                { rank: 4, name: 'ذا ويتشر 3', stat: 'CD Projekt', aliases: ['witcher 3'] },
+                { rank: 5, name: 'سكايرم', stat: 'Bethesda', aliases: ['skyrim'] },
+                { rank: 6, name: 'سايبر بانك 2077', stat: 'CD Projekt', aliases: ['cyberpunk', 'cyberpunk 2077'] },
+                { rank: 7, name: 'زيلدا دموع المملكة', stat: 'Nintendo', aliases: ['zelda', 'totk'] },
+                { rank: 8, name: 'غوست أوف تسوشيما', stat: 'Sucker Punch', aliases: ['ghost of tsushima'] },
+                { rank: 9, name: 'هورايزن زيرو داون', stat: 'Guerrilla', aliases: ['horizon'] },
+                { rank: 10, name: 'أساسنز كريد فالهالا', stat: 'Ubisoft', aliases: ['valhalla', 'assassins creed'] }
+            ]},
+            { id: 'gm-13', category: 'games', title: 'أشهر ألعاب السيارات والسباقات', statLabel: 'النوع', items: [
+                { rank: 1, name: 'فورزا هورايزن', stat: 'عالم مفتوح', aliases: ['forza horizon', 'forza'] },
+                { rank: 2, name: 'نيد فور سبيد', stat: 'مطاردة وشوارع', aliases: ['nfs', 'need for speed'] },
+                { rank: 3, name: 'غران توريزمو', stat: 'محاكاة واقعية', aliases: ['gran turismo', 'gt'] },
+                { rank: 4, name: 'ماريو كارت', stat: 'أركيد ممتع', aliases: ['mario kart'] },
+                { rank: 5, name: 'أسيتو كورسا', stat: 'محاكاة دقيقة', aliases: ['assetto corsa'] },
+                { rank: 6, name: 'إف 1 (F1)', stat: 'فورمولا 1', aliases: ['f1', 'formula 1'] },
+                { rank: 7, name: 'ذي كرو', stat: 'عالم مفتوح', aliases: ['the crew'] },
+                { rank: 8, name: 'ديرت رالي', stat: 'سباقات رالي', aliases: ['dirt rally', 'dirt'] },
+                { rank: 9, name: 'بيرن أوت', stat: 'حوادث وسرعة', aliases: ['burnout'] },
+                { rank: 10, name: 'ميدنايت كلوب', stat: 'كلاسيكية شوارع', aliases: ['midnight club'] }
+            ]},
+            { id: 'gm-14', category: 'games', title: 'أشهر ألعاب السولز الصعبة', statLabel: 'الاستوديو', items: [
+                { rank: 1, name: 'إلدن رينج', stat: 'FromSoftware', aliases: ['elden ring'] },
+                { rank: 2, name: 'دارك سولز 3', stat: 'FromSoftware', aliases: ['dark souls 3', 'dark souls'] },
+                { rank: 3, name: 'بلودبورن', stat: 'FromSoftware', aliases: ['bloodborne'] },
+                { rank: 4, name: 'سيكيرو', stat: 'FromSoftware', aliases: ['sekiro'] },
+                { rank: 5, name: 'ديمونز سولز', stat: 'FromSoftware', aliases: ['demons souls'] },
+                { rank: 6, name: 'لايز أوف بي', stat: 'Neowiz', aliases: ['lies of p'] },
+                { rank: 7, name: 'نيوه', stat: 'Team Ninja', aliases: ['nioh'] },
+                { rank: 8, name: 'بلاك ميث ووكونغ', stat: 'Game Science', aliases: ['wukong', 'black myth'] },
+                { rank: 9, name: 'هولو نايت', stat: 'Team Cherry', aliases: ['hollow knight'] },
+                { rank: 10, name: 'كاب هيد', stat: 'Studio MDHR', aliases: ['cuphead'] }
+            ]},
+            { id: 'gm-15', category: 'games', title: 'أشهر أجزاء كول أوف ديوتي (COD)', statLabel: 'سنة الإصدار', items: [
+                { rank: 1, name: 'بلاك أوبس 2', stat: '2012', aliases: ['bo2', 'black ops 2'] },
+                { rank: 2, name: 'مودرن وارفير 2 (2009)', stat: '2009', aliases: ['mw2', 'modern warfare 2'] },
+                { rank: 3, name: 'بلاك أوبس 3', stat: '2015', aliases: ['bo3', 'black ops 3'] },
+                { rank: 4, name: 'بلاك أوبس 1', stat: '2010', aliases: ['bo1', 'black ops'] },
+                { rank: 5, name: 'مودرن وارفير (2019)', stat: '2019', aliases: ['mw2019', 'modern warfare'] },
+                { rank: 6, name: 'كود 4', stat: '2007', aliases: ['cod 4'] },
+                { rank: 7, name: 'مودرن وارفير 3', stat: '2011', aliases: ['mw3'] },
+                { rank: 8, name: 'وارزون', stat: '2020 (مجانية)', aliases: ['warzone'] },
+                { rank: 9, name: 'بلاك أوبس 6', stat: '2024', aliases: ['bo6', 'black ops 6'] },
+                { rank: 10, name: 'وورلد أت وور', stat: '2008', aliases: ['waw', 'world at war'] }
+            ]},
+            { id: 'gm-16', category: 'games', title: 'أشهر شركات نشر الألعاب في العالم', statLabel: 'البلد', items: [
+                { rank: 1, name: 'تينسنت', stat: 'الصين', aliases: ['tencent'] },
+                { rank: 2, name: 'سوني (بلايستيشن)', stat: 'اليابان', aliases: ['sony', 'playstation'] },
+                { rank: 3, name: 'مايكروسوفت (إكس بوكس)', stat: 'أمريكا', aliases: ['microsoft', 'xbox'] },
+                { rank: 4, name: 'نينتندو', stat: 'اليابان', aliases: ['nintendo'] },
+                { rank: 5, name: 'روكستار', stat: 'أمريكا', aliases: ['rockstar'] },
+                { rank: 6, name: 'إلكترونيك آرتس (EA)', stat: 'أمريكا', aliases: ['ea', 'electronic arts'] },
+                { rank: 7, name: 'أكتيفيجن بليزارد', stat: 'أمريكا', aliases: ['activision'] },
+                { rank: 8, name: 'يوبي سوفت', stat: 'فرنسا', aliases: ['ubisoft'] },
+                { rank: 9, name: 'كابكوم', stat: 'اليابان', aliases: ['capcom'] },
+                { rank: 10, name: 'بانداي نامكو', stat: 'اليابان', aliases: ['bandai namco'] }
+            ]},
+            { id: 'gm-17', category: 'games', title: 'أشهر ألعاب الكرتون والأطفال والعائلة', statLabel: 'الفكرة', items: [
+                { rank: 1, name: 'روبلوكس', stat: 'ألعاب متعددة', aliases: ['roblox'] },
+                { rank: 2, name: 'فول غايز', stat: 'سباق مضحك', aliases: ['fall guys'] },
+                { rank: 3, name: 'أمونغ أس', stat: 'خداع وجماعي', aliases: ['among us'] },
+                { rank: 4, name: 'أنيمال كروسينغ', stat: 'حياة وجزيرة', aliases: ['animal crossing'] },
+                { rank: 5, name: 'أوفركوكد', stat: 'طبخ وتعاون', aliases: ['overcooked'] },
+                { rank: 6, name: 'ستارديو فالي', stat: 'زراعة ومزرعة', aliases: ['stardew valley'] },
+                { rank: 7, name: 'ليتل بيغ بلانت', stat: 'مغامرة وإبداع', aliases: ['littlebigplanet'] },
+                { rank: 8, name: 'كراش بانديكوت', stat: 'منصات كلاسيكية', aliases: ['crash'] },
+                { rank: 9, name: 'سبايرو', stat: 'تنين ومغامرة', aliases: ['spyro'] },
+                { rank: 10, name: 'رايمان', stat: 'منصات', aliases: ['rayman'] }
+            ]},
+
+            // ================= 4. سيارات وطيران وتقنية (16 لعبة) =================
+            { id: 'tc-1', category: 'tech', title: 'أسرع سيارات الإنتاج التجاري في العالم', statLabel: 'السرعة القصوى', items: [
+                { rank: 1, name: 'كوينيجسيج جيسكو أبسولوت', stat: '531 كم/س (نظرياً)', aliases: ['jesko', 'koenigsegg'] },
+                { rank: 2, name: 'بوغاتي تشيرون سوبر سبورت', stat: '490 كم/س', aliases: ['bugatti', 'chiron', 'بوغاتي'] },
+                { rank: 3, name: 'إس إس سي تواتارا', stat: '475 كم/س', aliases: ['tuatara', 'ssc'] },
+                { rank: 4, name: 'هينيسي فينوم إف 5', stat: '484 كم/س (مستهدف)', aliases: ['venom f5', 'hennessey'] },
+                { rank: 5, name: 'بوغاتي توربيون', stat: '445 كم/س', aliases: ['tourbillon'] },
+                { rank: 6, name: 'كوينيجسيج أجيرا آر إس', stat: '447 كم/س', aliases: ['agera rs', 'agera'] },
+                { rank: 7, name: 'ريماك نيفيرا', stat: '412 كم/س (كهربائية)', aliases: ['rimac', 'nevera'] },
+                { rank: 8, name: 'بوغاتي فيرون سوبر سبورت', stat: '431 كم/س', aliases: ['veyron'] },
+                { rank: 9, name: 'ماكلارين سبيدتيل', stat: '403 كم/س', aliases: ['speedtail', 'mclaren'] },
+                { rank: 10, name: 'أستون مارتن فالكيري', stat: '402 كم/س', aliases: ['valkyrie', 'aston martin'] }
+            ]},
+            { id: 'tc-2', category: 'tech', title: 'أكثر شركات السيارات مبيعاً في العالم', statLabel: 'الدولة', items: [
+                { rank: 1, name: 'تويوتا', stat: 'اليابان', aliases: ['toyota'] },
+                { rank: 2, name: 'فولكس فاجن', stat: 'ألمانيا', aliases: ['vw', 'volkswagen'] },
+                { rank: 3, name: 'هيونداي / كيا', stat: 'كوريا الجنوبية', aliases: ['hyundai', 'kia'] },
+                { rank: 4, name: 'ستيلانتس', stat: 'تحالف (جيب/دودج/بيجو)', aliases: ['stellantis'] },
+                { rank: 5, name: 'جنرال موتورز', stat: 'أمريكا (شفروليه/جي إم سي)', aliases: ['gm', 'general motors'] },
+                { rank: 6, name: 'فورد', stat: 'أمريكا', aliases: ['ford'] },
+                { rank: 7, name: 'هوندا', stat: 'اليابان', aliases: ['honda'] },
+                { rank: 8, name: 'نيسان', stat: 'اليابان', aliases: ['nissan'] },
+                { rank: 9, name: 'سوزوكي', stat: 'اليابان', aliases: ['suzuki'] },
+                { rank: 10, name: 'بي إم دبليو', stat: 'ألمانيا', aliases: ['bmw'] }
+            ]},
+            { id: 'tc-3', category: 'tech', title: 'أغلى السيارات الجديدة والخاصة في التاريخ', statLabel: 'السعر التقريبي', items: [
+                { rank: 1, name: 'رولز رويس لا روز نوار', stat: '$30 مليون', aliases: ['rolls royce', 'la rose noire'] },
+                { rank: 2, name: 'رولز رويس بوت تيل', stat: '$28 مليون', aliases: ['boat tail'] },
+                { rank: 3, name: 'بوغاتي لا فواتور نوار', stat: '$18.7 مليون', aliases: ['la voiture noire'] },
+                { rank: 4, name: 'باغاني زوندا اتش بي', stat: '$17.5 مليون', aliases: ['pagani', 'zonda'] },
+                { rank: 5, name: 'رولز رويس سويبتيل', stat: '$12.8 مليون', aliases: ['sweptail'] },
+                { rank: 6, name: 'بوغاتي شينتوديتشي', stat: '$9 مليون', aliases: ['centodieci'] },
+                { rank: 7, name: 'مرسيدس مايباخ إكسليرو', stat: '$8 مليون', aliases: ['maybach', 'exelero'] },
+                { rank: 8, name: 'باغاني هوايرا كودالونغا', stat: '$7.4 مليون', aliases: ['huayra'] },
+                { rank: 9, name: 'بوغاتي ديفو', stat: '$5.8 مليون', aliases: ['divo'] },
+                { rank: 10, name: 'لامبورغيني فينينو', stat: '$4.5 مليون', aliases: ['veneno', 'lamborghini'] }
+            ]},
+            { id: 'tc-4', category: 'tech', title: 'أكثر السيارات انتشاراً ومبيعاً بالسعودية', statLabel: 'النوع / الفئة', items: [
+                { rank: 1, name: 'تويوتا كامري', stat: 'سيدان', aliases: ['camry', 'كامري'] },
+                { rank: 2, name: 'هيونداي إلنترا', stat: 'سيدان', aliases: ['elantra', 'النترا'] },
+                { rank: 3, name: 'هيونداي أكسنت', stat: 'سيدان صغيرة', aliases: ['accent', 'اكسنت'] },
+                { rank: 4, name: 'تويوتا هايلكس', stat: 'بيك أب', aliases: ['hilux', 'هايلكس'] },
+                { rank: 5, name: 'تويوتا يارس', stat: 'سيدان صغيرة', aliases: ['yaris', 'يارس'] },
+                { rank: 6, name: 'تويوتا كورولا', stat: 'سيدان', aliases: ['corolla', 'كورولا'] },
+                { rank: 7, name: 'نيسان باترول', stat: 'دفع رباعي', aliases: ['patrol', 'باترول'] },
+                { rank: 8, name: 'تويوتا لاندكروزر', stat: 'دفع رباعي', aliases: ['land cruiser', 'لاندكروزر'] },
+                { rank: 9, name: 'هيونداي سوناتا', stat: 'سيدان', aliases: ['sonata', 'سوناتا'] },
+                { rank: 10, name: 'شفروليه تاهو', stat: 'SUV عائلي', aliases: ['tahoe', 'تاهو'] }
+            ]},
+            { id: 'tc-5', category: 'tech', title: 'أضخم الطائرات في تاريخ الطيران', statLabel: 'الدور / المميزة', items: [
+                { rank: 1, name: 'أنتونوف An-225', stat: 'أكبر طائرة شحن بالتاريخ', aliases: ['antonov', 'an 225'] },
+                { rank: 2, name: 'ستراتولونش', stat: 'أكبر باع جناحين (117 م)', aliases: ['stratolaunch'] },
+                { rank: 3, name: 'إيرباص A380', stat: 'أكبر طائرة ركاب (طابقين)', aliases: ['a380', 'airbus a380'] },
+                { rank: 4, name: 'بوينغ 747-8', stat: 'ملكة السماء', aliases: ['747', 'boeing 747'] },
+                { rank: 5, name: 'أنتونوف An-124', stat: 'شحن عملاقة', aliases: ['an 124'] },
+                { rank: 6, name: 'لوكهيد C-5 غالاكسي', stat: 'نقل عسكري أمريكي', aliases: ['c5', 'galaxy'] },
+                { rank: 7, name: 'إيرباص بيلوغا XL', stat: 'نقل أجزاء الطائرات', aliases: ['beluga'] },
+                { rank: 8, name: 'بوينغ دريمليفتر', stat: 'نقل شحن خاص', aliases: ['dreamlifter'] },
+                { rank: 9, name: 'بوينغ 777X', stat: 'أكبر طائرة بمحركين', aliases: ['777x', 'boeing 777'] },
+                { rank: 10, name: 'هيركوليس H-4', stat: 'الإوزة الخشبية التاريخية', aliases: ['spruce goose'] }
+            ]},
+            { id: 'tc-6', category: 'tech', title: 'أكثر المطارات ازدحاماً في العالم', statLabel: 'المدينة / الرمز', items: [
+                { rank: 1, name: 'مطار أتلانتا', stat: 'ATL - أمريكا', aliases: ['atlanta'] },
+                { rank: 2, name: 'مطار دبي الدولي', stat: 'DXB - الإمارات', aliases: ['dubai'] },
+                { rank: 3, name: 'مطار دالاس', stat: 'DFW - أمريكا', aliases: ['dallas'] },
+                { rank: 4, name: 'مطار هيثرو', stat: 'LHR - لندن', aliases: ['heathrow', 'london'] },
+                { rank: 5, name: 'مطار طوكيو هانيدا', stat: 'HND - اليابان', aliases: ['haneda', 'tokyo'] },
+                { rank: 6, name: 'مطار دنفر', stat: 'DEN - أمريكا', aliases: ['denver'] },
+                { rank: 7, name: 'مطار إسطنبول', stat: 'IST - تركيا', aliases: ['istanbul'] },
+                { rank: 8, name: 'مطار لوس أنجلوس', stat: 'LAX - أمريكا', aliases: ['lax', 'los angeles'] },
+                { rank: 9, name: 'مطار شيكاغو', stat: 'ORD - أمريكا', aliases: ['chicago'] },
+                { rank: 10, name: 'مطار نيودلهي', stat: 'DEL - الهند', aliases: ['delhi'] }
+            ]},
+            { id: 'tc-7', category: 'tech', title: 'أشهر شركات الطيران في العالم', statLabel: 'الدولة', items: [
+                { rank: 1, name: 'الخطوط القطرية', stat: 'قطر', aliases: ['qatar airways'] },
+                { rank: 2, name: 'طيران الإمارات', stat: 'الإمارات', aliases: ['emirates'] },
+                { rank: 3, name: 'الخطوط السنغافورية', stat: 'سنغافورة', aliases: ['singapore airlines'] },
+                { rank: 4, name: 'طيران الاتحاد', stat: 'الإمارات', aliases: ['etihad'] },
+                { rank: 5, name: 'الخطوط السعودية', stat: 'السعودية', aliases: ['saudia'] },
+                { rank: 6, name: 'الخطوط التركية', stat: 'تركيا', aliases: ['turkish airlines'] },
+                { rank: 7, name: 'دلتا إيرلاينز', stat: 'أمريكا', aliases: ['delta'] },
+                { rank: 8, name: 'لوفتهانزا', stat: 'ألمانيا', aliases: ['lufthansa'] },
+                { rank: 9, name: 'إير فرانس', stat: 'فرنسا', aliases: ['air france'] },
+                { rank: 10, name: 'أول نيبون (ANA)', stat: 'اليابان', aliases: ['ana'] }
+            ]},
+            { id: 'tc-8', category: 'tech', title: 'أطول رحلات الطيران المباشرة في العالم', statLabel: 'المسافة التقريبية', items: [
+                { rank: 1, name: 'سنغافورة إلى نيويورك', stat: '15,349 كم (~18.5 س)', aliases: ['singapore new york'] },
+                { rank: 2, name: 'سنغافورة إلى نيوآرك', stat: '15,344 كم', aliases: ['newark'] },
+                { rank: 3, name: 'أوكلاند إلى الدوحة', stat: '14,535 كم', aliases: ['doha auckland'] },
+                { rank: 4, name: 'بيرث إلى لندن', stat: '14,499 كم', aliases: ['perth london'] },
+                { rank: 5, name: 'ملبورن إلى دالاس', stat: '14,472 كم', aliases: ['melbourne dallas'] },
+                { rank: 6, name: 'أوكلاند إلى نيويورك', stat: '14,207 كم', aliases: ['auckland new york'] },
+                { rank: 7, name: 'أوكلاند إلى دبي', stat: '14,200 كم', aliases: ['auckland dubai'] },
+                { rank: 8, name: 'لوس أنجلوس إلى سنغافورة', stat: '14,114 كم', aliases: ['la singapore'] },
+                { rank: 9, name: 'هيوستن إلى سيدني', stat: '13,834 كم', aliases: ['houston sydney'] },
+                { rank: 10, name: 'سيدني إلى دالاس', stat: '13,804 كم', aliases: ['sydney dallas'] }
+            ]},
+            { id: 'tc-9', category: 'tech', title: 'أكبر الشركات التقنية في العالم قيمة سوقية', statLabel: 'القطاع', items: [
+                { rank: 1, name: 'آبل', stat: 'أجهزة وتقنية', aliases: ['apple'] },
+                { rank: 2, name: 'إنفيديا', stat: 'رقائق وذكاء اصطناعي', aliases: ['nvidia'] },
+                { rank: 3, name: 'مايكروسوفت', stat: 'برمجيات وسحابة', aliases: ['microsoft'] },
+                { rank: 4, name: 'ألفابت (قوقل)', stat: 'بحث وذكاء اصطناعي', aliases: ['google', 'alphabet', 'جوجل'] },
+                { rank: 5, name: 'أمازون', stat: 'تجارة إلكترونية وسحابة', aliases: ['amazon'] },
+                { rank: 6, name: 'ميتا (فيسبوك)', stat: 'تواصل اجتماعي', aliases: ['meta', 'facebook'] },
+                { rank: 7, name: 'تي إس إم سي', stat: 'تصنيع الرقائق', aliases: ['tsmc'] },
+                { rank: 8, name: 'برودكوم', stat: 'أشباه موصلات', aliases: ['broadcom'] },
+                { rank: 9, name: 'تسلا', stat: 'سيارات كهربائية', aliases: ['tesla'] },
+                { rank: 10, name: 'سامسونج', stat: 'إلكترونيات وشاشات', aliases: ['samsung'] }
+            ]},
+            { id: 'tc-10', category: 'tech', title: 'أكثر التطبيقات تحميلاً واستخداماً عالمياً', statLabel: 'الشركة المالكة', items: [
+                { rank: 1, name: 'تيك توك', stat: 'ByteDance', aliases: ['tiktok'] },
+                { rank: 2, name: 'إنستغرام', stat: 'Meta', aliases: ['instagram', 'insta'] },
+                { rank: 3, name: 'واتساب', stat: 'Meta', aliases: ['whatsapp'] },
+                { rank: 4, name: 'فيسبوك', stat: 'Meta', aliases: ['facebook'] },
+                { rank: 5, name: 'يوتيوب', stat: 'Google', aliases: ['youtube'] },
+                { rank: 6, name: 'تليجرام', stat: 'Telegram', aliases: ['telegram'] },
+                { rank: 7, name: 'سناب شات', stat: 'Snap Inc', aliases: ['snapchat', 'snap'] },
+                { rank: 8, name: 'تيمو', stat: 'PDD Holdings', aliases: ['temu'] },
+                { rank: 9, name: 'كاب كات', stat: 'ByteDance', aliases: ['capcut'] },
+                { rank: 10, name: 'سبوتيفاي', stat: 'Spotify', aliases: ['spotify'] }
+            ]},
+            { id: 'tc-11', category: 'tech', title: 'أكثر المواقع زيارة في العالم', statLabel: 'التخصص', items: [
+                { rank: 1, name: 'قوقل', stat: 'محرك بحث', aliases: ['google', 'جوجل'] },
+                { rank: 2, name: 'يوتيوب', stat: 'فيديو', aliases: ['youtube'] },
+                { rank: 3, name: 'فيسبوك', stat: 'تواصل اجتماعي', aliases: ['facebook'] },
+                { rank: 4, name: 'إنستغرام', stat: 'صور وفيديو', aliases: ['instagram'] },
+                { rank: 5, name: 'إكس (تويتر)', stat: 'تدوين مصغر', aliases: ['x', 'twitter', 'تويتر'] },
+                { rank: 6, name: 'بايدو', stat: 'بحث (الصين)', aliases: ['baidu'] },
+                { rank: 7, name: 'ويكيبيديا', stat: 'موسوعة حرة', aliases: ['wikipedia'] },
+                { rank: 8, name: 'ياهو', stat: 'أخبار وبريد', aliases: ['yahoo'] },
+                { rank: 9, name: 'ريديت', stat: 'منتديات ومجتمعات', aliases: ['reddit'] },
+                { rank: 10, name: 'أمازون', stat: 'تسوق', aliases: ['amazon'] }
+            ]},
+            { id: 'tc-12', category: 'tech', title: 'أكثر الهواتف مبيعاً في التاريخ', statLabel: 'إجمالي المبيعات', items: [
+                { rank: 1, name: 'نوكيا 1100', stat: '250 مليون جهاز', aliases: ['nokia 1100'] },
+                { rank: 2, name: 'نوكيا 1110', stat: '248 مليون جهاز', aliases: ['nokia 1110'] },
+                { rank: 3, name: 'آيفون 6 و6 بلس', stat: '222 مليون جهاز', aliases: ['iphone 6'] },
+                { rank: 4, name: 'نوكيا 105', stat: '200 مليون جهاز', aliases: ['nokia 105'] },
+                { rank: 5, name: 'آيفون 6S', stat: '174 مليون جهاز', aliases: ['iphone 6s'] },
+                { rank: 6, name: 'آيفون 5S', stat: '164 مليون جهاز', aliases: ['iphone 5s'] },
+                { rank: 7, name: 'نوكيا 3210', stat: '161 مليون جهاز', aliases: ['nokia 3210'] },
+                { rank: 8, name: 'آيفون 7', stat: '159 مليون جهاز', aliases: ['iphone 7'] },
+                { rank: 9, name: 'آيفون 11', stat: '159 مليون جهاز', aliases: ['iphone 11'] },
+                { rank: 10, name: 'آيفون XR', stat: '151 مليون جهاز', aliases: ['iphone xr'] }
+            ]},
+            { id: 'tc-13', category: 'tech', title: 'أشهر أدوات ونماذج الذكاء الاصطناعي', statLabel: 'الشركة المطورة', items: [
+                { rank: 1, name: 'شات جي بي تي', stat: 'OpenAI', aliases: ['chatgpt', 'gpt'] },
+                { rank: 2, name: 'جيمناي', stat: 'Google', aliases: ['gemini', 'bard'] },
+                { rank: 3, name: 'كلود', stat: 'Anthropic', aliases: ['claude'] },
+                { rank: 4, name: 'كوبايلوت', stat: 'Microsoft', aliases: ['copilot'] },
+                { rank: 5, name: 'ميدجورني', stat: 'توليد صور', aliases: ['midjourney'] },
+                { rank: 6, name: 'ديب سيك', stat: 'DeepSeek', aliases: ['deepseek'] },
+                { rank: 7, name: 'بربلكسيتي', stat: 'بحث ذكي', aliases: ['perplexity'] },
+                { rank: 8, name: 'غروك', stat: 'xAI', aliases: ['grok'] },
+                { rank: 9, name: 'لاما (Llama)', stat: 'Meta', aliases: ['llama'] },
+                { rank: 10, name: 'سورا', stat: 'OpenAI (فيديو)', aliases: ['sora'] }
+            ]},
+            { id: 'tc-14', category: 'tech', title: 'أكثر أنظمة التشغيل استخداماً', statLabel: 'الاستخدام الأساسي', items: [
+                { rank: 1, name: 'أندرويد', stat: 'هواتف (Google)', aliases: ['android'] },
+                { rank: 2, name: 'ويندوز', stat: 'حواسيب (Microsoft)', aliases: ['windows'] },
+                { rank: 3, name: 'آي أو إس (iOS)', stat: 'آيفون (Apple)', aliases: ['ios'] },
+                { rank: 4, name: 'ماك أو إس', stat: 'أجهزة ماك (Apple)', aliases: ['macos', 'mac'] },
+                { rank: 5, name: 'لينكس', stat: 'خوادم ومطورون', aliases: ['linux'] },
+                { rank: 6, name: 'آيباد أو إس', stat: 'آيباد (Apple)', aliases: ['ipados'] },
+                { rank: 7, name: 'كروم أو إس', stat: 'أجهزة كروم بوك', aliases: ['chromeos'] },
+                { rank: 8, name: 'أوبونتو', stat: 'توزيعة لينكس', aliases: ['ubuntu'] },
+                { rank: 9, name: 'هارموني أو إس', stat: 'هواوي', aliases: ['harmonyos'] },
+                { rank: 10, name: 'فيدورا', stat: 'توزيعة لينكس', aliases: ['fedora'] }
+            ]},
+            { id: 'tc-15', category: 'tech', title: 'أشهر لغات البرمجة في العالم', statLabel: 'أبرز استخدام', items: [
+                { rank: 1, name: 'بايثون', stat: 'ذكاء اصطناعي وبيانات', aliases: ['python'] },
+                { rank: 2, name: 'جافاسكربت', stat: 'مواقع الويب', aliases: ['javascript', 'js'] },
+                { rank: 3, name: 'جافا', stat: 'تطبيقات شركات وأندرويد', aliases: ['java'] },
+                { rank: 4, name: 'سي بلس بلس', stat: 'ألعاب وأداء عالٍ', aliases: ['c++', 'cpp'] },
+                { rank: 5, name: 'سي شارب', stat: 'Unity وتطبيقات ويندوز', aliases: ['c#', 'csharp'] },
+                { rank: 6, name: 'سي (C)', stat: 'أنظمة تشغيل مدمجة', aliases: ['c'] },
+                { rank: 7, name: 'تايب سكربت', stat: 'تطوير الويب الحديث', aliases: ['typescript', 'ts'] },
+                { rank: 8, name: 'بي إتش بي', stat: 'خوادم ومواقع', aliases: ['php'] },
+                { rank: 9, name: 'سويفت', stat: 'تطبيقات آيفون', aliases: ['swift'] },
+                { rank: 10, name: 'غو (Go)', stat: 'خدمات سحابية', aliases: ['go', 'golang'] }
+            ]},
+            { id: 'tc-16', category: 'tech', title: 'أشهر العلامات التجارية للسيارات الفاخرة', statLabel: 'الدولة', items: [
+                { rank: 1, name: 'مرسيدس بنز', stat: 'ألمانيا', aliases: ['mercedes'] },
+                { rank: 2, name: 'بي إم دبليو', stat: 'ألمانيا', aliases: ['bmw'] },
+                { rank: 3, name: 'بورش', stat: 'ألمانيا', aliases: ['porsche'] },
+                { rank: 4, name: 'فيراري', stat: 'إيطاليا', aliases: ['ferrari'] },
+                { rank: 5, name: 'لامبورغيني', stat: 'إيطاليا', aliases: ['lamborghini', 'lambo'] },
+                { rank: 6, name: 'رولز رويس', stat: 'بريطانيا', aliases: ['rolls royce'] },
+                { rank: 7, name: 'بنتلي', stat: 'بريطانيا', aliases: ['bentley'] },
+                { rank: 8, name: 'أودي', stat: 'ألمانيا', aliases: ['audi'] },
+                { rank: 9, name: 'لكزس', stat: 'اليابان', aliases: ['lexus'] },
+                { rank: 10, name: 'ماكلارين', stat: 'بريطانيا', aliases: ['mclaren'] }
+            ]},
+
+            // ================= 5. معلومات عامة وجغرافيا ودول (16 لعبة) =================
+            { id: 'geo-1', category: 'geo', title: 'أكبر الدول مساحة في العالم', statLabel: 'المساحة الإجمالية', items: [
+                { rank: 1, name: 'روسيا', stat: '17.1 مليون كم²', aliases: ['russia'] },
+                { rank: 2, name: 'كندا', stat: '9.98 مليون كم²', aliases: ['canada'] },
+                { rank: 3, name: 'الصين', stat: '9.60 مليون كم²', aliases: ['china'] },
+                { rank: 4, name: 'الولايات المتحدة', stat: '9.52 مليون كم²', aliases: ['usa', 'america'] },
+                { rank: 5, name: 'البرازيل', stat: '8.51 مليون كم²', aliases: ['brazil'] },
+                { rank: 6, name: 'أستراليا', stat: '7.69 مليون كم²', aliases: ['australia'] },
+                { rank: 7, name: 'الهند', stat: '3.29 مليون كم²', aliases: ['india'] },
+                { rank: 8, name: 'الأرجنتين', stat: '2.78 مليون كم²', aliases: ['argentina'] },
+                { rank: 9, name: 'كازاخستان', stat: '2.72 مليون كم²', aliases: ['kazakhstan'] },
+                { rank: 10, name: 'الجزائر', stat: '2.38 مليون كم²', aliases: ['algeria'] }
+            ]},
+            { id: 'geo-2', category: 'geo', title: 'أكثر الدول سكاناً في العالم', statLabel: 'عدد السكان التقريبي', items: [
+                { rank: 1, name: 'الهند', stat: '1.44 مليار', aliases: ['india'] },
+                { rank: 2, name: 'الصين', stat: '1.41 مليار', aliases: ['china'] },
+                { rank: 3, name: 'الولايات المتحدة', stat: '340 مليون', aliases: ['usa', 'america'] },
+                { rank: 4, name: 'إندونيسيا', stat: '280 مليون', aliases: ['indonesia'] },
+                { rank: 5, name: 'باكستان', stat: '245 مليون', aliases: ['pakistan'] },
+                { rank: 6, name: 'نيجيريا', stat: '229 مليون', aliases: ['nigeria'] },
+                { rank: 7, name: 'البرازيل', stat: '216 مليون', aliases: ['brazil'] },
+                { rank: 8, name: 'بنغلاديش', stat: '174 مليون', aliases: ['bangladesh'] },
+                { rank: 9, name: 'روسيا', stat: '144 مليون', aliases: ['russia'] },
+                { rank: 10, name: 'المكسيك', stat: '130 مليون', aliases: ['mexico'] }
+            ]},
+            { id: 'geo-3', category: 'geo', title: 'أطول الأنهار في العالم', statLabel: 'الطول التقريبي', items: [
+                { rank: 1, name: 'النيل', stat: '6,650 كم', aliases: ['nile'] },
+                { rank: 2, name: 'الأمازون', stat: '6,400 كم', aliases: ['amazon'] },
+                { rank: 3, name: 'اليانغتسي', stat: '6,300 كم', aliases: ['yangtze'] },
+                { rank: 4, name: 'المسيسيبي', stat: '6,275 كم', aliases: ['mississippi'] },
+                { rank: 5, name: 'ينيسي', stat: '5,539 كم', aliases: ['yenisei'] },
+                { rank: 6, name: 'النهر الأصفر', stat: '5,464 كم', aliases: ['yellow river'] },
+                { rank: 7, name: 'أوب', stat: '5,410 كم', aliases: ['ob'] },
+                { rank: 8, name: 'بارانا', stat: '4,880 كم', aliases: ['parana'] },
+                { rank: 9, name: 'الكونغو', stat: '4,700 كم', aliases: ['congo'] },
+                { rank: 10, name: 'آمور', stat: '4,444 كم', aliases: ['amur'] }
+            ]},
+            { id: 'geo-4', category: 'geo', title: 'أطول ناطحات السحاب في العالم', statLabel: 'الارتفاع / المدينة', items: [
+                { rank: 1, name: 'برج خليفة', stat: '828 م - دبي', aliases: ['burj khalifa'] },
+                { rank: 2, name: 'مرديكا 118', stat: '679 م - كوالالمبور', aliases: ['merdeka 118'] },
+                { rank: 3, name: 'برج شنغهاي', stat: '632 م - شنغهاي', aliases: ['shanghai tower'] },
+                { rank: 4, name: 'برج الساعة (أبراج البيت)', stat: '601 م - مكة المكرمة', aliases: ['makkah clock tower', 'ابراج البيت'] },
+                { rank: 5, name: 'بينغ آن المالي', stat: '599 م - شنتشن', aliases: ['ping an'] },
+                { rank: 6, name: 'لوتي وورلد تاور', stat: '555 م - سيول', aliases: ['lotte world'] },
+                { rank: 7, name: 'مركز التجارة العالمي 1', stat: '541 م - نيويورك', aliases: ['one world trade'] },
+                { rank: 8, name: 'غوانغتشو المالي', stat: '530 م - الصين', aliases: ['guangzhou ctf'] },
+                { rank: 9, name: 'تيانجين المالي', stat: '530 م - الصين', aliases: ['tianjin ctf'] },
+                { rank: 10, name: 'سيتيك تاور', stat: '528 م - بكين', aliases: ['citic tower'] }
+            ]},
+            { id: 'geo-5', category: 'geo', title: 'أعلى القمم الجبلية في العالم', statLabel: 'الارتفاع', items: [
+                { rank: 1, name: 'إيفرست', stat: '8,849 م', aliases: ['everest'] },
+                { rank: 2, name: 'كي 2', stat: '8,611 م', aliases: ['k2'] },
+                { rank: 3, name: 'كانغتشينجونغا', stat: '8,586 م', aliases: ['kangchenjunga'] },
+                { rank: 4, name: 'لوتسي', stat: '8,516 م', aliases: ['lhotse'] },
+                { rank: 5, name: 'ماكالو', stat: '8,485 م', aliases: ['makalu'] },
+                { rank: 6, name: 'تشو أويو', stat: '8,188 م', aliases: ['cho oyu'] },
+                { rank: 7, name: 'دولاجيري', stat: '8,167 م', aliases: ['dhaulagiri'] },
+                { rank: 8, name: 'ماناسلو', stat: '8,163 م', aliases: ['manaslu'] },
+                { rank: 9, name: 'نانغا باربات', stat: '8,126 م', aliases: ['nanga parbat'] },
+                { rank: 10, name: 'أنابورنا', stat: '8,091 م', aliases: ['annapurna'] }
+            ]},
+            { id: 'geo-6', category: 'geo', title: 'أكبر الصحاري في العالم', statLabel: 'المساحة التقريبية', items: [
+                { rank: 1, name: 'القطب الجنوبي (أنتاركتيكا)', stat: '14.2 مليون كم² (باردة)', aliases: ['antarctica'] },
+                { rank: 2, name: 'القطب الشمالي', stat: '13.9 مليون كم² (باردة)', aliases: ['arctic'] },
+                { rank: 3, name: 'الصحراء الكبرى', stat: '9.2 مليون كم² (حارة)', aliases: ['sahara'] },
+                { rank: 4, name: 'الصحراء العربية', stat: '2.3 مليون كم²', aliases: ['arabian desert'] },
+                { rank: 5, name: 'صحراء غوبي', stat: '1.3 مليون كم²', aliases: ['gobi'] },
+                { rank: 6, name: 'صحراء كالاهاري', stat: '900 ألف كم²', aliases: ['kalahari'] },
+                { rank: 7, name: 'صحراء باتاغونيا', stat: '673 ألف كم²', aliases: ['patagonia'] },
+                { rank: 8, name: 'فيكتوريا الكبرى', stat: '647 ألف كم²', aliases: ['great victoria'] },
+                { rank: 9, name: 'بادية الشام', stat: '500 ألف كم²', aliases: ['syrian desert'] },
+                { rank: 10, name: 'صحراء الحوض العظيم', stat: '492 ألف كم²', aliases: ['great basin'] }
+            ]},
+            { id: 'geo-7', category: 'geo', title: 'أكثر الدول زيارة من السياح في العالم', statLabel: 'السياح سنوياً (تقريبي)', items: [
+                { rank: 1, name: 'فرنسا', stat: '+100 مليون', aliases: ['france'] },
+                { rank: 2, name: 'إسبانيا', stat: '+85 مليون', aliases: ['spain'] },
+                { rank: 3, name: 'الولايات المتحدة', stat: '+66 مليون', aliases: ['usa'] },
+                { rank: 4, name: 'إيطاليا', stat: '+57 مليون', aliases: ['italy'] },
+                { rank: 5, name: 'تركيا', stat: '+55 مليون', aliases: ['turkey'] },
+                { rank: 6, name: 'المكسيك', stat: '+42 مليون', aliases: ['mexico'] },
+                { rank: 7, name: 'المملكة المتحدة', stat: '+38 مليون', aliases: ['uk', 'britain'] },
+                { rank: 8, name: 'ألمانيا', stat: '+35 مليون', aliases: ['germany'] },
+                { rank: 9, name: 'اليونان', stat: '+33 مليون', aliases: ['greece'] },
+                { rank: 10, name: 'النمسا', stat: '+31 مليون', aliases: ['austria'] }
+            ]},
+            { id: 'geo-8', category: 'geo', title: 'أكثر اللغات تحدثاً في العالم', statLabel: 'إجمالي المتحدثين', items: [
+                { rank: 1, name: 'الإنجليزية', stat: '1.5 مليار', aliases: ['english'] },
+                { rank: 2, name: 'الصينية (الماندرين)', stat: '1.1 مليار', aliases: ['chinese', 'mandarin'] },
+                { rank: 3, name: 'الهندية', stat: '610 مليون', aliases: ['hindi'] },
+                { rank: 4, name: 'الإسبانية', stat: '560 مليون', aliases: ['spanish'] },
+                { rank: 5, name: 'الفرنسية', stat: '310 مليون', aliases: ['french'] },
+                { rank: 6, name: 'العربية', stat: '275 مليون+', aliases: ['arabic'] },
+                { rank: 7, name: 'البنغالية', stat: '273 مليون', aliases: ['bengali'] },
+                { rank: 8, name: 'البرتغالية', stat: '264 مليون', aliases: ['portuguese'] },
+                { rank: 9, name: 'الروسية', stat: '255 مليون', aliases: ['russian'] },
+                { rank: 10, name: 'الأردية', stat: '232 مليون', aliases: ['urdu'] }
+            ]},
+            { id: 'geo-9', category: 'geo', title: 'أكبر المحيطات والبحار في العالم', statLabel: 'المساحة التقريبية', items: [
+                { rank: 1, name: 'المحيط الهادئ', stat: '165 مليون كم²', aliases: ['pacific'] },
+                { rank: 2, name: 'المحيط الأطلسي', stat: '106 مليون كم²', aliases: ['atlantic'] },
+                { rank: 3, name: 'المحيط الهندي', stat: '70 مليون كم²', aliases: ['indian ocean'] },
+                { rank: 4, name: 'المتجمد الجنوبي', stat: '21 مليون كم²', aliases: ['southern ocean'] },
+                { rank: 5, name: 'المتجمد الشمالي', stat: '14 مليون كم²', aliases: ['arctic ocean'] },
+                { rank: 6, name: 'بحر العرب', stat: '3.86 مليون كم²', aliases: ['arabian sea'] },
+                { rank: 7, name: 'بحر الصين الجنوبي', stat: '3.50 مليون كم²', aliases: ['south china sea'] },
+                { rank: 8, name: 'البحر الكاريبي', stat: '2.75 مليون كم²', aliases: ['caribbean'] },
+                { rank: 9, name: 'البحر الأبيض المتوسط', stat: '2.50 مليون كم²', aliases: ['mediterranean'] },
+                { rank: 10, name: 'البحر الأحمر', stat: '438 ألف كم²', aliases: ['red sea'] }
+            ]},
+            { id: 'geo-10', category: 'geo', title: 'أشهر المعالم السياحية في العالم', statLabel: 'الدولة', items: [
+                { rank: 1, name: 'برج إيفل', stat: 'فرنسا', aliases: ['eiffel tower'] },
+                { rank: 2, name: 'الأهرامات', stat: 'مصر', aliases: ['pyramids'] },
+                { rank: 3, name: 'سور الصين العظيم', stat: 'الصين', aliases: ['great wall'] },
+                { rank: 4, name: 'تاج محل', stat: 'الهند', aliases: ['taj mahal'] },
+                { rank: 5, name: 'الكولوسيوم', stat: 'إيطاليا', aliases: ['colosseum'] },
+                { rank: 6, name: 'تمثال الحرية', stat: 'أمريكا', aliases: ['statue of liberty'] },
+                { rank: 7, name: 'البتراء', stat: 'الأردن', aliases: ['petra'] },
+                { rank: 8, name: 'برج خليفة', stat: 'الإمارات', aliases: ['burj khalifa'] },
+                { rank: 9, name: 'ماتشو بيتشو', stat: 'بيرو', aliases: ['machu picchu'] },
+                { rank: 10, name: 'بيغ بن', stat: 'بريطانيا', aliases: ['big ben'] }
+            ]},
+            { id: 'geo-11', category: 'geo', title: 'أكبر الجزر في العالم مساحة', statLabel: 'المساحة التقريبية', items: [
+                { rank: 1, name: 'غرينلاند', stat: '2.16 مليون كم²', aliases: ['greenland'] },
+                { rank: 2, name: 'غينيا الجديدة', stat: '785 ألف كم²', aliases: ['new guinea'] },
+                { rank: 3, name: 'بورنيو', stat: '743 ألف كم²', aliases: ['borneo'] },
+                { rank: 4, name: 'مدغشقر', stat: '587 ألف كم²', aliases: ['madagascar'] },
+                { rank: 5, name: 'بافن', stat: '507 ألف كم²', aliases: ['baffin'] },
+                { rank: 6, name: 'سومطرة', stat: '473 ألف كم²', aliases: ['sumatra'] },
+                { rank: 7, name: 'هونشو', stat: '227 ألف كم²', aliases: ['honshu'] },
+                { rank: 8, name: 'فيكتوريا', stat: '217 ألف كم²', aliases: ['victoria'] },
+                { rank: 9, name: 'بريطانيا العظمى', stat: '209 ألف كم²', aliases: ['great britain'] },
+                { rank: 10, name: 'إليسمير', stat: '196 ألف كم²', aliases: ['ellesmere'] }
+            ]},
+            { id: 'geo-12', category: 'geo', title: 'أكثر الدول العربية مساحة', statLabel: 'المساحة التقريبية', items: [
+                { rank: 1, name: 'الجزائر', stat: '2.38 مليون كم²', aliases: ['algeria'] },
+                { rank: 2, name: 'السعودية', stat: '2.15 مليون كم²', aliases: ['saudi', 'ksa'] },
+                { rank: 3, name: 'السودان', stat: '1.86 مليون كم²', aliases: ['sudan'] },
+                { rank: 4, name: 'ليبيا', stat: '1.76 مليون كم²', aliases: ['libya'] },
+                { rank: 5, name: 'موريتانيا', stat: '1.03 مليون كم²', aliases: ['mauritania'] },
+                { rank: 6, name: 'مصر', stat: '1.00 مليون كم²', aliases: ['egypt'] },
+                { rank: 7, name: 'المغرب', stat: '710 ألف كم²', aliases: ['morocco'] },
+                { rank: 8, name: 'الصومال', stat: '637 ألف كم²', aliases: ['somalia'] },
+                { rank: 9, name: 'اليمن', stat: '528 ألف كم²', aliases: ['yemen'] },
+                { rank: 10, name: 'العراق', stat: '438 ألف كم²', aliases: ['iraq'] }
+            ]},
+            { id: 'geo-13', category: 'geo', title: 'أكبر اقتصادات العالم (GDP)', statLabel: 'الناتج المحلي التقريبي', items: [
+                { rank: 1, name: 'الولايات المتحدة', stat: '$28 تريليون', aliases: ['usa'] },
+                { rank: 2, name: 'الصين', stat: '$18 تريليون', aliases: ['china'] },
+                { rank: 3, name: 'ألمانيا', stat: '$4.5 تريليون', aliases: ['germany'] },
+                { rank: 4, name: 'اليابان', stat: '$4.1 تريليون', aliases: ['japan'] },
+                { rank: 5, name: 'الهند', stat: '$3.9 تريليون', aliases: ['india'] },
+                { rank: 6, name: 'المملكة المتحدة', stat: '$3.5 تريليون', aliases: ['uk', 'britain'] },
+                { rank: 7, name: 'فرنسا', stat: '$3.1 تريليون', aliases: ['france'] },
+                { rank: 8, name: 'إيطاليا', stat: '$2.3 تريليون', aliases: ['italy'] },
+                { rank: 9, name: 'البرازيل', stat: '$2.2 تريليون', aliases: ['brazil'] },
+                { rank: 10, name: 'كندا', stat: '$2.1 تريليون', aliases: ['canada'] }
+            ]},
+            { id: 'geo-14', category: 'geo', title: 'أكثر الدول امتلاكاً لاحتياطي النفط', statLabel: 'الاحتياطي المؤكد', items: [
+                { rank: 1, name: 'فنزويلا', stat: '303 مليار برميل', aliases: ['venezuela'] },
+                { rank: 2, name: 'السعودية', stat: '267 مليار برميل', aliases: ['saudi', 'ksa'] },
+                { rank: 3, name: 'إيران', stat: '208 مليار برميل', aliases: ['iran'] },
+                { rank: 4, name: 'كندا', stat: '163 مليار برميل', aliases: ['canada'] },
+                { rank: 5, name: 'العراق', stat: '145 مليار برميل', aliases: ['iraq'] },
+                { rank: 6, name: 'الإمارات', stat: '113 مليار برميل', aliases: ['uae'] },
+                { rank: 7, name: 'الكويت', stat: '101 مليار برميل', aliases: ['kuwait'] },
+                { rank: 8, name: 'روسيا', stat: '80 مليار برميل', aliases: ['russia'] },
+                { rank: 9, name: 'الولايات المتحدة', stat: '74 مليار برميل', aliases: ['usa'] },
+                { rank: 10, name: 'ليبيا', stat: '48 مليار برميل', aliases: ['libya'] }
+            ]},
+            { id: 'geo-15', category: 'geo', title: 'أكثر العملات تداولاً في العالم', statLabel: 'الرمز', items: [
+                { rank: 1, name: 'الدولار الأمريكي', stat: 'USD', aliases: ['usd', 'dollar'] },
+                { rank: 2, name: 'اليورو', stat: 'EUR', aliases: ['eur', 'euro'] },
+                { rank: 3, name: 'الين الياباني', stat: 'JPY', aliases: ['jpy', 'yen'] },
+                { rank: 4, name: 'الجنيه الإسترليني', stat: 'GBP', aliases: ['gbp', 'pound'] },
+                { rank: 5, name: 'اليوان الصيني', stat: 'CNY', aliases: ['cny', 'yuan'] },
+                { rank: 6, name: 'الدولار الأسترالي', stat: 'AUD', aliases: ['aud'] },
+                { rank: 7, name: 'الدولار الكندي', stat: 'CAD', aliases: ['cad'] },
+                { rank: 8, name: 'الفرنك السويسري', stat: 'CHF', aliases: ['chf', 'franc'] },
+                { rank: 9, name: 'دولار هونغ كونغ', stat: 'HKD', aliases: ['hkd'] },
+                { rank: 10, name: 'الدولار السنغافوري', stat: 'SGD', aliases: ['sgd'] }
+            ]},
+            { id: 'geo-16', category: 'geo', title: 'أشهر الحضارات القديمة في التاريخ', statLabel: 'أبرز إنجاز', items: [
+                { rank: 1, name: 'المصرية القديمة', stat: 'الأهرامات والهيروغليفية', aliases: ['egypt', 'الفراعنه'] },
+                { rank: 2, name: 'بلاد الرافدين (بابل)', stat: 'القوانين والكتابة', aliases: ['babylon', 'بابل'] },
+                { rank: 3, name: 'الرومانية', stat: 'القانون والعمارة', aliases: ['roman', 'روما'] },
+                { rank: 4, name: 'اليونانية (الإغريق)', stat: 'الفلسفة والديمقراطية', aliases: ['greek', 'اليونان'] },
+                { rank: 5, name: 'الصينية القديمة', stat: 'الورق والبوصلة', aliases: ['chinese', 'الصين'] },
+                { rank: 6, name: 'المايا', stat: 'الفلك والتقويم', aliases: ['maya'] },
+                { rank: 7, name: 'الفارسية', stat: 'البريد والطرق', aliases: ['persian'] },
+                { rank: 8, name: 'الفينيقية', stat: 'الأبجدية والتجارة', aliases: ['phoenician'] },
+                { rank: 9, name: 'الإنكا', stat: 'ماتشو بيتشو', aliases: ['inca'] },
+                { rank: 10, name: 'وادي السند', stat: 'تخطيط المدن', aliases: ['indus'] }
+            ]},
+
+            // ================= 6. إحصائيات شاطحة ومنوعة (16 لعبة) =================
+            { id: 'qk-1', category: 'quirky', title: 'أكثر الدول العربية ارتفاعاً في نسبة السمنة (WHO)', statLabel: 'النسبة التقريبية للبالغين', items: [
+                { rank: 1, name: 'مصر', stat: '~44%', aliases: ['egypt'] },
+                { rank: 2, name: 'الكويت', stat: '~42%', aliases: ['kuwait'] },
+                { rank: 3, name: 'قطر', stat: '~41%', aliases: ['qatar'] },
+                { rank: 4, name: 'العراق', stat: '~40%', aliases: ['iraq'] },
+                { rank: 5, name: 'السعودية', stat: '~39%', aliases: ['saudi', 'ksa'] },
+                { rank: 6, name: 'الأردن', stat: '~38%', aliases: ['jordan', 'الاردن'] },
+                { rank: 7, name: 'البحرين', stat: '~36%', aliases: ['bahrain'] },
+                { rank: 8, name: 'ليبيا', stat: '~35%', aliases: ['libya'] },
+                { rank: 9, name: 'الإمارات', stat: '~32%', aliases: ['uae'] },
+                { rank: 10, name: 'عمان', stat: '~30%', aliases: ['oman'] }
+            ]},
+            { id: 'qk-2', category: 'quirky', title: 'أكثر الدول استهلاكاً للقهوة للفرد', statLabel: 'كجم للفرد سنوياً (تقريبي)', items: [
+                { rank: 1, name: 'فنلندا', stat: '12 كجم', aliases: ['finland'] },
+                { rank: 2, name: 'النرويج', stat: '9.9 كجم', aliases: ['norway'] },
+                { rank: 3, name: 'آيسلندا', stat: '9.0 كجم', aliases: ['iceland'] },
+                { rank: 4, name: 'الدنمارك', stat: '8.7 كجم', aliases: ['denmark'] },
+                { rank: 5, name: 'هولندا', stat: '8.4 كجم', aliases: ['netherlands'] },
+                { rank: 6, name: 'السويد', stat: '8.2 كجم', aliases: ['sweden'] },
+                { rank: 7, name: 'سويسرا', stat: '7.9 كجم', aliases: ['switzerland'] },
+                { rank: 8, name: 'بلجيكا', stat: '6.8 كجم', aliases: ['belgium'] },
+                { rank: 9, name: 'لوكسمبورغ', stat: '6.5 كجم', aliases: ['luxembourg'] },
+                { rank: 10, name: 'كندا', stat: '6.2 كجم', aliases: ['canada'] }
+            ]},
+            { id: 'qk-3', category: 'quirky', title: 'أكثر الدول استهلاكاً للشاي للفرد', statLabel: 'كجم للفرد سنوياً (تقريبي)', items: [
+                { rank: 1, name: 'تركيا', stat: '3.16 كجم', aliases: ['turkey'] },
+                { rank: 2, name: 'أيرلندا', stat: '2.19 كجم', aliases: ['ireland'] },
+                { rank: 3, name: 'المملكة المتحدة', stat: '1.94 كجم', aliases: ['uk', 'britain'] },
+                { rank: 4, name: 'روسيا', stat: '1.38 كجم', aliases: ['russia'] },
+                { rank: 5, name: 'المغرب', stat: '1.22 كجم', aliases: ['morocco'] },
+                { rank: 6, name: 'نيوزيلندا', stat: '1.19 كجم', aliases: ['new zealand'] },
+                { rank: 7, name: 'تشيلي', stat: '1.19 كجم', aliases: ['chile'] },
+                { rank: 8, name: 'مصر', stat: '1.01 كجم', aliases: ['egypt'] },
+                { rank: 9, name: 'بولندا', stat: '1.00 كجم', aliases: ['poland'] },
+                { rank: 10, name: 'اليابان', stat: '0.97 كجم', aliases: ['japan'] }
+            ]},
+            { id: 'qk-4', category: 'quirky', title: 'أكثر الدول استهلاكاً للسجائر والتبغ للفرد', statLabel: 'سيجارة للفرد سنوياً (تقريبي)', items: [
+                { rank: 1, name: 'أندورا', stat: '+6,000', aliases: ['andorra'] },
+                { rank: 2, name: 'لوكسمبورغ', stat: '+4,000', aliases: ['luxembourg'] },
+                { rank: 3, name: 'بيلاروسيا', stat: '+2,900', aliases: ['belarus'] },
+                { rank: 4, name: 'مقدونيا الشمالية', stat: '+2,700', aliases: ['macedonia'] },
+                { rank: 5, name: 'ألبانيا', stat: '+2,400', aliases: ['albania'] },
+                { rank: 6, name: 'بلجيكا', stat: '+2,400', aliases: ['belgium'] },
+                { rank: 7, name: 'تشيكيا', stat: '+2,300', aliases: ['czechia'] },
+                { rank: 8, name: 'الأردن', stat: '+2,200', aliases: ['jordan', 'الاردن'] },
+                { rank: 9, name: 'روسيا', stat: '+2,200', aliases: ['russia'] },
+                { rank: 10, name: 'سوريا', stat: '+2,100', aliases: ['syria'] }
+            ]},
+            { id: 'qk-5', category: 'quirky', title: 'أكثر الدول امتلاكاً للسيارات لكل 1000 نسمة', statLabel: 'سيارة لكل 1000 شخص', items: [
+                { rank: 1, name: 'سان مارينو', stat: '1,263 سيارة', aliases: ['san marino'] },
+                { rank: 2, name: 'أندورا', stat: '1,050 سيارة', aliases: ['andorra'] },
+                { rank: 3, name: 'الولايات المتحدة', stat: '890 سيارة', aliases: ['usa'] },
+                { rank: 4, name: 'نيوزيلندا', stat: '860 سيارة', aliases: ['new zealand'] },
+                { rank: 5, name: 'أستراليا', stat: '780 سيارة', aliases: ['australia'] },
+                { rank: 6, name: 'إيطاليا', stat: '755 سيارة', aliases: ['italy'] },
+                { rank: 7, name: 'بولندا', stat: '750 سيارة', aliases: ['poland'] },
+                { rank: 8, name: 'كندا', stat: '730 سيارة', aliases: ['canada'] },
+                { rank: 9, name: 'أيسلندا', stat: '720 سيارة', aliases: ['iceland'] },
+                { rank: 10, name: 'لوكسمبورغ', stat: '700 سيارة', aliases: ['luxembourg'] }
+            ]},
+            { id: 'qk-6', category: 'quirky', title: 'أغلى الأطعمة والتوابل في العالم', statLabel: 'المصدر / السبب', items: [
+                { rank: 1, name: 'كافيار ألماس', stat: 'بيض سمك الحفش الإيراني', aliases: ['caviar', 'كافيار'] },
+                { rank: 2, name: 'الزعفران', stat: 'الذهب الأحمر', aliases: ['saffron', 'زعفران'] },
+                { rank: 3, name: 'الكمأة البيضاء', stat: 'فطر نادر (إيطاليا)', aliases: ['white truffle', 'ترافل'] },
+                { rank: 4, name: 'بطيخ يوباري كينج', stat: 'اليابان (مزادات)', aliases: ['yubari melon'] },
+                { rank: 5, name: 'لحم واغيو (كوبي)', stat: 'اليابان', aliases: ['wagyu', 'kobe'] },
+                { rank: 6, name: 'عسل مانوكا النادر', stat: 'نيوزيلندا', aliases: ['manuka honey'] },
+                { rank: 7, name: 'فانيليا مدغشقر', stat: 'تلقيح يدوي صعب', aliases: ['vanilla'] },
+                { rank: 8, name: 'قهوة كوبي لواك', stat: 'إندونيسيا', aliases: ['kopi luwak'] },
+                { rank: 9, name: 'جبن الموظ', stat: 'السويد (نادر جداً)', aliases: ['moose cheese'] },
+                { rank: 10, name: 'فطر ماتسوتاكي', stat: 'اليابان', aliases: ['matsutake'] }
+            ]},
+            { id: 'qk-7', category: 'quirky', title: 'أكثر الكتب ترجمة في التاريخ', statLabel: 'عدد اللغات (تقريبي)', items: [
+                { rank: 1, name: 'الأمير الصغير', stat: '+500 لغة', aliases: ['the little prince'] },
+                { rank: 2, name: 'بينوكيو', stat: '+300 لغة', aliases: ['pinocchio'] },
+                { rank: 3, name: 'أليس في بلاد العجائب', stat: '+170 لغة', aliases: ['alice in wonderland'] },
+                { rank: 4, name: 'حكايات أندرسن', stat: '+160 لغة', aliases: ['andersen'] },
+                { rank: 5, name: 'تانتان', stat: '+140 لغة', aliases: ['tintin'] },
+                { rank: 6, name: 'أستريكس', stat: '+110 لغة', aliases: ['asterix'] },
+                { rank: 7, name: 'الخيميائي', stat: '+80 لغة', aliases: ['the alchemist'] },
+                { rank: 8, name: 'هاري بوتر', stat: '+85 لغة', aliases: ['harry potter'] },
+                { rank: 9, name: 'دون كيخوتي', stat: '+140 لغة', aliases: ['don quixote'] },
+                { rank: 10, name: 'ألف ليلة وليلة', stat: 'مترجم لعشرات اللغات', aliases: ['arabian nights'] }
+            ]},
+            { id: 'qk-8', category: 'quirky', title: 'أشهر سلاسل الوجبات السريعة في العالم', statLabel: 'أبرز صنف', items: [
+                { rank: 1, name: 'ماكدونالدز', stat: 'برجر وبطاطس', aliases: ['mcdonalds', 'ماك'] },
+                { rank: 2, name: 'كنتاكي (KFC)', stat: 'دجاج مقلي', aliases: ['kfc'] },
+                { rank: 3, name: 'صب واي', stat: 'ساندويتشات', aliases: ['subway'] },
+                { rank: 4, name: 'برجر كنج', stat: 'برجر مشوي', aliases: ['burger king'] },
+                { rank: 5, name: 'بيتزا هت', stat: 'بيتزا', aliases: ['pizza hut'] },
+                { rank: 6, name: 'دومينوز بيتزا', stat: 'بيتزا', aliases: ['dominos'] },
+                { rank: 7, name: 'ستاربكس', stat: 'قهوة ومشروبات', aliases: ['starbucks'] },
+                { rank: 8, name: 'تاكو بيل', stat: 'مكسيكي', aliases: ['taco bell'] },
+                { rank: 9, name: 'وينديز', stat: 'برجر', aliases: ['wendys'] },
+                { rank: 10, name: 'البيك', stat: 'أيقونة السعودية', aliases: ['albaik', 'بيك'] }
+            ]},
+            { id: 'qk-9', category: 'quirky', title: 'أكثر المدن احتواءً على ناطحات السحاب', statLabel: 'العدد التقريبي (فوق 150م)', items: [
+                { rank: 1, name: 'هونغ كونغ', stat: '+550 ناطحة', aliases: ['hong kong'] },
+                { rank: 2, name: 'شنتشن', stat: '+400 ناطحة', aliases: ['shenzhen'] },
+                { rank: 3, name: 'نيويورك', stat: '+315 ناطحة', aliases: ['new york'] },
+                { rank: 4, name: 'دبي', stat: '+260 ناطحة', aliases: ['dubai'] },
+                { rank: 5, name: 'غوانغتشو', stat: '+190 ناطحة', aliases: ['guangzhou'] },
+                { rank: 6, name: 'شنغهاي', stat: '+185 ناطحة', aliases: ['shanghai'] },
+                { rank: 7, name: 'طوكيو', stat: '+170 ناطحة', aliases: ['tokyo'] },
+                { rank: 8, name: 'كوالالمبور', stat: '+170 ناطحة', aliases: ['kuala lumpur'] },
+                { rank: 9, name: 'تشونغتشينغ', stat: '+145 ناطحة', aliases: ['chongqing'] },
+                { rank: 10, name: 'شيكاغو', stat: '+135 ناطحة', aliases: ['chicago'] }
+            ]},
+            { id: 'qk-10', category: 'quirky', title: 'أكثر الحيوانات خطورة على الإنسان (عدد الضحايا)', statLabel: 'السبب', items: [
+                { rank: 1, name: 'البعوض', stat: 'نقل الأمراض (الملاريا)', aliases: ['mosquito', 'ناموس'] },
+                { rank: 2, name: 'الإنسان', stat: 'الحروب والجرائم', aliases: ['human'] },
+                { rank: 3, name: 'الثعابين', stat: 'السموم', aliases: ['snake', 'افعى'] },
+                { rank: 4, name: 'الكلاب', stat: 'داء الكلب', aliases: ['dog'] },
+                { rank: 5, name: 'ذبابة التسي تسي', stat: 'مرض النوم', aliases: ['tsetse fly'] },
+                { rank: 6, name: 'القواقع المائية', stat: 'البلهارسيا', aliases: ['snails'] },
+                { rank: 7, name: 'العقارب', stat: 'اللدغات السامة', aliases: ['scorpion'] },
+                { rank: 8, name: 'التماسيح', stat: 'الافتراس', aliases: ['crocodile'] },
+                { rank: 9, name: 'فرس النهر', stat: 'العدوانية الشديدة', aliases: ['hippo'] },
+                { rank: 10, name: 'الفيلة', stat: 'الدهس والهجوم', aliases: ['elephant'] }
+            ]},
+            { id: 'qk-11', category: 'quirky', title: 'أسرع الحيوانات في البر والجو والبحر', statLabel: 'السرعة القصوى', items: [
+                { rank: 1, name: 'الشاهين (الصقر)', stat: '389 كم/س (انقضاض)', aliases: ['peregrine falcon', 'صقر'] },
+                { rank: 2, name: 'العقاب الذهبي', stat: '320 كم/س (انقضاض)', aliases: ['golden eagle', 'عقاب'] },
+                { rank: 3, name: 'السنونو شوكي الذيل', stat: '170 كم/س (طيران أفقي)', aliases: ['swift'] },
+                { rank: 4, name: 'سمكة الشراع', stat: '110 كم/س (سباحة)', aliases: ['sailfish'] },
+                { rank: 5, name: 'الفهد الصياد', stat: '110–120 كم/س (جري)', aliases: ['cheetah', 'فهد'] },
+                { rank: 6, name: 'سمكة المارلين السوداء', stat: '129 كم/س (سباحة)', aliases: ['marlin'] },
+                { rank: 7, name: 'الظبي ذو القرنين', stat: '88 كم/س (جري)', aliases: ['pronghorn'] },
+                { rank: 8, name: 'الأسد', stat: '80 كم/س (جري)', aliases: ['lion'] },
+                { rank: 9, name: 'الأرنب البري', stat: '72 كم/س (جري)', aliases: ['hare'] },
+                { rank: 10, name: 'الحصان', stat: '70–88 كم/س (جري)', aliases: ['horse'] }
+            ]},
+            { id: 'qk-12', category: 'quirky', title: 'أكثر الدول حصولاً على الميداليات الأولمبية', statLabel: 'تاريخياً (صيفية)', items: [
+                { rank: 1, name: 'الولايات المتحدة', stat: '+2,900 ميدالية', aliases: ['usa'] },
+                { rank: 2, name: 'الاتحاد السوفيتي', stat: '1,204 ميداليات', aliases: ['ussr', 'soviet union'] },
+                { rank: 3, name: 'المملكة المتحدة', stat: '+980 ميدالية', aliases: ['uk', 'britain'] },
+                { rank: 4, name: 'فرنسا', stat: '+815 ميدالية', aliases: ['france'] },
+                { rank: 5, name: 'الصين', stat: '+720 ميدالية', aliases: ['china'] },
+                { rank: 6, name: 'ألمانيا', stat: '+680 ميدالية', aliases: ['germany'] },
+                { rank: 7, name: 'إيطاليا', stat: '+650 ميدالية', aliases: ['italy'] },
+                { rank: 8, name: 'أستراليا', stat: '+600 ميدالية', aliases: ['australia'] },
+                { rank: 9, name: 'اليابان', stat: '+540 ميدالية', aliases: ['japan'] },
+                { rank: 10, name: 'المجر', stat: '+530 ميدالية', aliases: ['hungary'] }
+            ]},
+            { id: 'qk-13', category: 'quirky', title: 'أكثر الرياضات شعبية في العالم', statLabel: 'الجمهور التقريبي', items: [
+                { rank: 1, name: 'كرة القدم', stat: '3.5–4 مليار متابع', aliases: ['football', 'soccer'] },
+                { rank: 2, name: 'الكريكيت', stat: '2.5 مليار متابع', aliases: ['cricket'] },
+                { rank: 3, name: 'الهوكي (الميدان)', stat: '2 مليار متابع', aliases: ['hockey'] },
+                { rank: 4, name: 'التنس', stat: '1 مليار متابع', aliases: ['tennis'] },
+                { rank: 5, name: 'الكرة الطائرة', stat: '900 مليون متابع', aliases: ['volleyball'] },
+                { rank: 6, name: 'تنس الطاولة', stat: '850 مليون متابع', aliases: ['table tennis', 'ping pong'] },
+                { rank: 7, name: 'كرة السلة', stat: '825 مليون متابع', aliases: ['basketball'] },
+                { rank: 8, name: 'البيسبول', stat: '500 مليون متابع', aliases: ['baseball'] },
+                { rank: 9, name: 'الريغبي', stat: '475 مليون متابع', aliases: ['rugby'] },
+                { rank: 10, name: 'الغولف', stat: '450 مليون متابع', aliases: ['golf'] }
+            ]},
+            { id: 'qk-14', category: 'quirky', title: 'أكثر الدول حصولاً على جوائز نوبل', statLabel: 'العدد التقريبي', items: [
+                { rank: 1, name: 'الولايات المتحدة', stat: '+410 جوائز', aliases: ['usa'] },
+                { rank: 2, name: 'المملكة المتحدة', stat: '+138 جائزة', aliases: ['uk', 'britain'] },
+                { rank: 3, name: 'ألمانيا', stat: '+115 جائزة', aliases: ['germany'] },
+                { rank: 4, name: 'فرنسا', stat: '+75 جائزة', aliases: ['france'] },
+                { rank: 5, name: 'السويد', stat: '+33 جائزة', aliases: ['sweden'] },
+                { rank: 6, name: 'روسيا', stat: '+32 جائزة', aliases: ['russia'] },
+                { rank: 7, name: 'اليابان', stat: '+30 جائزة', aliases: ['japan'] },
+                { rank: 8, name: 'كندا', stat: '+28 جائزة', aliases: ['canada'] },
+                { rank: 9, name: 'سويسرا', stat: '+25 جائزة', aliases: ['switzerland'] },
+                { rank: 10, name: 'النمسا', stat: '+23 جائزة', aliases: ['austria'] }
+            ]},
+            { id: 'qk-15', category: 'quirky', title: 'أشهر الأطعمة الشعبية العربية', statLabel: 'البلد / المنطقة', items: [
+                { rank: 1, name: 'الكبسة', stat: 'السعودية والخليج', aliases: ['kabsa'] },
+                { rank: 2, name: 'المنسف', stat: 'الأردن وفلسطين', aliases: ['mansaf'] },
+                { rank: 3, name: 'الكشري', stat: 'مصر', aliases: ['koshari'] },
+                { rank: 4, name: 'الكسكس', stat: 'المغرب العربي', aliases: ['couscous'] },
+                { rank: 5, name: 'المسخن', stat: 'فلسطين والأردن', aliases: ['musakhan'] },
+                { rank: 6, name: 'المندي', stat: 'اليمن والخليج', aliases: ['mandi'] },
+                { rank: 7, name: 'الشاورما', stat: 'بلاد الشام', aliases: ['shawarma'] },
+                { rank: 8, name: 'المسقوف', stat: 'العراق', aliases: ['masgouf'] },
+                { rank: 9, name: 'الهريس / الجريش', stat: 'السعودية والخليج', aliases: ['harees', 'jareesh'] },
+                { rank: 10, name: 'الطاجين', stat: 'المغرب', aliases: ['tagine'] }
+            ]},
+            { id: 'qk-16', category: 'quirky', title: 'أكثر الدول جُزراً في العالم', statLabel: 'العدد التقريبي', items: [
+                { rank: 1, name: 'السويد', stat: '267,570 جزيرة', aliases: ['sweden'] },
+                { rank: 2, name: 'النرويج', stat: '239,057 جزيرة', aliases: ['norway'] },
+                { rank: 3, name: 'فنلندا', stat: '178,947 جزيرة', aliases: ['finland'] },
+                { rank: 4, name: 'كندا', stat: '52,455 جزيرة', aliases: ['canada'] },
+                { rank: 5, name: 'الولايات المتحدة', stat: '18,617 جزيرة', aliases: ['usa'] },
+                { rank: 6, name: 'إندونيسيا', stat: '17,504 جزر', aliases: ['indonesia'] },
+                { rank: 7, name: 'اليابان', stat: '14,125 جزيرة', aliases: ['japan'] },
+                { rank: 8, name: 'أستراليا', stat: '8,222 جزيرة', aliases: ['australia'] },
+                { rank: 9, name: 'الفلبين', stat: '7,641 جزيرة', aliases: ['philippines'] },
+                { rank: 10, name: 'تشيلي', stat: '5,000+ جزيرة', aliases: ['chile'] }
+            ]}
+        ];
+
+        const MAX_STRIKES = 5;
+        const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+        function toArabicDigits(num) {
+            return String(num).replace(/\d/g, d => ARABIC_DIGITS[d]);
+        }
+
+        function normalize(text) {
+            return String(text || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[\u064B-\u065F]/g, '')
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/\s+/g, ' ');
+        }
+
+        function getCategoryObj(catId) {
+            return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+        }
+
+        function safeGetStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw !== null ? raw : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {}
+        }
+
+        // حالة التطبيق
+        let completedGames = new Set();
+        try {
+            const saved = JSON.parse(safeGetStorage('top10_100_completed', '[]'));
+            if (Array.isArray(saved)) completedGames = new Set(saved);
+        } catch (e) {
+            completedGames = new Set();
+        }
+
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let currentGameIndex = 0;
+        let currentGame = null;
+        let foundRanks = new Set();
+        let strikes = 0;
+        let gameOver = false;
+
+        function saveCompleted() {
+            safeSetStorage('top10_100_completed', JSON.stringify([...completedGames]));
+        }
+
+        function initTheme() {
+            if (safeGetStorage('top10_100_theme', 'light') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            syncThemeIcons();
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            safeSetStorage('top10_100_theme', isDark ? 'dark' : 'light');
+            syncThemeIcons();
+        }
+
+        function syncThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('.moon-icon').forEach(el => el.classList.toggle('hidden', isDark));
+            document.querySelectorAll('.sun-icon').forEach(el => el.classList.toggle('hidden', !isDark));
+        }
+
+        // عناصر DOM
+        const homeView = document.getElementById('homeView');
+        const gameView = document.getElementById('gameView');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const categoriesContainer = document.getElementById('categoriesContainer');
+        const completedCounter = document.getElementById('completedCounter');
+        const randomGameBtn = document.getElementById('randomGameBtn');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+        const backHomeBtn = document.getElementById('backHomeBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const currentCategoryBadge = document.getElementById('currentCategoryBadge');
+        const gameTitle = document.getElementById('gameTitle');
+        const guessForm = document.getElementById('guessForm');
+        const guessInput = document.getElementById('guessInput');
+        const guessBtn = document.getElementById('guessBtn');
+        const inputWrapper = document.getElementById('inputWrapper');
+        const feedbackPill = document.getElementById('feedbackPill');
+        const feedbackText = document.getElementById('feedbackText');
+        const foundText = document.getElementById('foundText');
+        const progressFill = document.getElementById('progressFill');
+        const strikesRow = document.getElementById('strikesRow');
+        const rightColumn = document.getElementById('rightColumn');
+        const leftColumn = document.getElementById('leftColumn');
+        const endActions = document.getElementById('endActions');
+        const playAgainEndBtn = document.getElementById('playAgainEndBtn');
+        const nextGameBtn = document.getElementById('nextGameBtn');
+        const homeEndBtn = document.getElementById('homeEndBtn');
+
+        const detailModal = document.getElementById('detailModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalDoneBtn = document.getElementById('modalDoneBtn');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalCategoryLabel = document.getElementById('modalCategoryLabel');
+        const modalRankBadge = document.getElementById('modalRankBadge');
+        const modalGameTitle = document.getElementById('modalGameTitle');
+        const modalName = document.getElementById('modalName');
+        const modalStatLabel = document.getElementById('modalStatLabel');
+        const modalStatValue = document.getElementById('modalStatValue');
+
+        function updateCompletedCounter() {
+            completedCounter.textContent = `أنجزت ${toArabicDigits(completedGames.size)} من ${toArabicDigits(GAMES_DATA.length)} لعبة`;
+        }
+
+        function renderCategoryTabs() {
+            categoryTabs.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const isActive = activeCategory === cat.id;
+                const count = cat.id === 'all'
+                    ? GAMES_DATA.length
+                    : GAMES_DATA.filter(g => g.category === cat.id).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'shrink-0 px-4 py-2 rounded-full text-[13.5px] font-extrabold bg-[#6C34C9] text-white shadow-sm transition cursor-pointer'
+                    : 'shrink-0 px-4 py-2 rounded-full text-[13.5px] font-extrabold bg-[#FCF9F2] dark:bg-[#1E1E1E] text-[#5C5346] dark:text-neutral-300 border border-[#E5DEC9] dark:border-neutral-800 hover:border-[#6C34C9] transition cursor-pointer';
+                btn.textContent = `${cat.icon} ${cat.name} (${toArabicDigits(count)})`;
+                btn.addEventListener('click', () => {
+                    activeCategory = cat.id;
+                    renderCategoryTabs();
+                    renderCategoriesList();
+                });
+                categoryTabs.appendChild(btn);
+            });
+        }
+
+        function renderCategoriesList() {
+            updateCompletedCounter();
+            categoriesContainer.innerHTML = '';
+            const normSearch = normalize(searchQuery);
+
+            const catsToRender = activeCategory === 'all'
+                ? CATEGORIES.filter(c => c.id !== 'all')
+                : CATEGORIES.filter(c => c.id === activeCategory);
+
+            let totalShown = 0;
+
+            catsToRender.forEach(cat => {
+                let games = GAMES_DATA.filter(g => g.category === cat.id);
+                if (normSearch) {
+                    games = games.filter(g => {
+                        const titleMatch = normalize(g.title).includes(normSearch);
+                        const catMatch = normalize(cat.name).includes(normSearch);
+                        const itemMatch = g.items.some(it =>
+                            normalize(it.name).includes(normSearch) ||
+                            (it.aliases || []).some(a => normalize(a).includes(normSearch))
+                        );
+                        return titleMatch || catMatch || itemMatch;
+                    });
+                }
+
+                if (games.length === 0) return;
+                totalShown += games.length;
+
+                const section = document.createElement('section');
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between mb-3 px-1';
+                header.innerHTML = `
+                    <h2 class="text-[19px] sm:text-[21px] font-black text-[#1F1A17] dark:text-[#F5EFE2] flex items-center gap-2">
+                        <span>${cat.icon}</span>
+                        <span>${cat.name}</span>
+                    </h2>
+                    <span class="text-[13px] font-bold text-[#786F63] dark:text-neutral-400">
+                        ${toArabicDigits(games.length)} ألعاب
+                    </span>
+                `;
+                section.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+
+                games.forEach(game => {
+                    const globalIndex = GAMES_DATA.findIndex(g => g.id === game.id);
+                    const isDone = completedGames.has(game.id);
+
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = `text-right w-full rounded-2xl p-4 border transition active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-3 shadow-sm ${
+                        isDone
+                            ? 'bg-[#F3ECFF] dark:bg-purple-950/35 border-[#6C34C9]/45 dark:border-purple-500/45'
+                            : 'bg-[#FCF9F2] dark:bg-[#1E1E1E] border-[#E5DEC9] dark:border-neutral-800 hover:border-[#6C34C9] dark:hover:border-purple-500'
+                    }`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-[10px] bg-[#F4C430] text-[#1F1A17] font-black text-[14px] flex items-center justify-center shrink-0">
+                                ${toArabicDigits(globalIndex + 1)}
+                            </span>
+                            ${isDone ? `<span class="text-[12px] font-extrabold bg-[#6C34C9] text-white px-2.5 py-0.5 rounded-full">مكتملة ✓</span>` : ''}
+                        </div>
+                        <p class="text-[15.5px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2] leading-snug">
+                            ${game.title}
+                        </p>
+                    `;
+                    card.addEventListener('click', () => openGame(globalIndex));
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                categoriesContainer.appendChild(section);
+            });
+
+            if (totalShown === 0) {
+                categoriesContainer.innerHTML = `
+                    <div class="text-center py-12 bg-[#FCF9F2] dark:bg-[#1E1E1E] rounded-3xl border border-[#E5DEC9] dark:border-neutral-800">
+                        <span class="text-[40px] block mb-2">🔍</span>
+                        <p class="text-[16px] font-extrabold text-[#5C5346] dark:text-neutral-300">لا توجد نتائج مطابقة لبحثك</p>
+                    </div>
+                `;
+            }
+        }
+
+        function showHome() {
+            gameView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            renderCategoriesList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openGame(index) {
+            currentGameIndex = index;
+            currentGame = GAMES_DATA[index];
+            const cat = getCategoryObj(currentGame.category);
+
+            homeView.classList.add('hidden');
+            gameView.classList.remove('hidden');
+
+            currentCategoryBadge.textContent = `${cat.icon} ${cat.name} (#${index + 1})`;
+            gameTitle.textContent = currentGame.title;
+
+            resetGame();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showFeedback(message, type) {
+            feedbackText.textContent = message;
+            feedbackPill.classList.remove('hidden');
+            feedbackPill.classList.add('flex');
+
+            if (type === 'error') {
+                feedbackPill.className = 'flex px-4 py-1 rounded-full text-[13.5px] sm:text-[14px] font-extrabold items-center gap-1.5 shadow-sm bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900';
+            } else if (type === 'warn') {
+                feedbackPill.className = 'flex px-4 py-1 rounded-full text-[13.5px] sm:text-[14px] font-extrabold items-center gap-1.5 shadow-sm bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900';
+            } else if (type === 'win') {
+                feedbackPill.className = 'flex px-4 py-1 rounded-full text-[13.5px] sm:text-[14px] font-extrabold items-center gap-1.5 shadow-sm bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900';
+            }
+        }
+
+        function hideFeedback() {
+            feedbackPill.classList.add('hidden');
+            feedbackPill.classList.remove('flex');
+        }
+
+        function renderStatus() {
+            const count = foundRanks.size;
+            foundText.textContent = `وجدت ${toArabicDigits(count)} من ١٠`;
+            progressFill.style.width = `${(count / 10) * 100}%`;
+
+            strikesRow.innerHTML = '';
+            for (let i = 0; i < MAX_STRIKES; i++) {
+                const circle = document.createElement('span');
+                if (i < strikes) {
+                    circle.className = 'w-6 h-6 rounded-full bg-red-500 text-white font-black text-[13px] flex items-center justify-center shadow-sm';
+                    circle.textContent = '×';
+                } else {
+                    circle.className = 'w-6 h-6 rounded-full border-2 border-[#D4CCB8] dark:border-neutral-700 bg-transparent';
+                }
+                strikesRow.appendChild(circle);
+            }
+        }
+
+        function renderBoard(justRevealedRank = null) {
+            leftColumn.innerHTML = '';
+            rightColumn.innerHTML = '';
+
+            const createCard = (item) => {
+                const isFound = foundRanks.has(item.rank);
+                const isMissed = gameOver && !isFound;
+                const card = document.createElement('div');
+
+                if (isFound) {
+                    card.className = `flex items-center justify-between bg-[#FCF9F2] dark:bg-[#1E1E1E] border border-[#E5DEC9] dark:border-neutral-700 hover:border-[#6C34C9] dark:hover:border-purple-500 rounded-xl px-3 py-2.5 shadow-sm cursor-pointer transition ${justRevealedRank === item.rank ? 'animate-reveal' : ''}`;
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-[10px] bg-[#F4C430] text-[#1F1A17] font-black text-[16px] flex items-center justify-center shrink-0">
+                                ${toArabicDigits(item.rank)}
+                            </span>
+                            <span class="text-[15.5px] sm:text-[16.5px] font-extrabold text-[#1F1A17] dark:text-[#F5EFE2] truncate">
+                                ${item.name}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 mr-1">
+                            <span class="text-[11px] font-bold bg-[#EDE9FE] dark:bg-purple-900/50 text-[#6C34C9] dark:text-purple-300 px-2 py-0.5 rounded-full">تفاصيل</span>
+                            <svg class="w-[18px] h-[18px] text-[#6C34C9] dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => openDetailModal(item));
+                } else if (isMissed) {
+                    card.className = 'flex items-center justify-between bg-[#FCEAEA] dark:bg-red-950/35 border border-red-200 dark:border-red-900/60 hover:border-red-400 rounded-xl px-3 py-2.5 animate-reveal cursor-pointer transition';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-[10px] bg-red-200 dark:bg-red-900/70 text-red-900 dark:text-red-200 font-black text-[16px] flex items-center justify-center shrink-0">
+                                ${toArabicDigits(item.rank)}
+                            </span>
+                            <span class="text-[15.5px] sm:text-[16.5px] font-bold text-red-900/90 dark:text-red-200 truncate">
+                                ${item.name}
+                            </span>
+                        </div>
+                        <span class="text-[11px] font-bold bg-red-200/80 dark:bg-red-900/60 text-red-900 dark:text-red-200 px-2 py-0.5 rounded-full shrink-0 mr-1">تفاصيل</span>
+                    `;
+                    card.addEventListener('click', () => openDetailModal(item));
+                } else {
+                    card.className = 'flex items-center justify-between bg-[#E9E4D8] dark:bg-[#1E1E1E]/60 border border-transparent dark:border-neutral-800/80 rounded-xl px-3 py-2.5';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-[10px] bg-[#F5F2EB] dark:bg-neutral-800 text-[#6C34C9] dark:text-purple-300 font-black text-[16px] flex items-center justify-center shrink-0">
+                                ${toArabicDigits(item.rank)}
+                            </span>
+                            <span class="text-[16px] sm:text-[17px] font-bold text-[#6E675C] dark:text-neutral-600 tracking-wider">
+                                ؟؟؟؟؟؟؟؟
+                            </span>
+                        </div>
+                    `;
+                }
+                return card;
+            };
+
+            currentGame.items.slice(0, 5).forEach(item => leftColumn.appendChild(createCard(item)));
+            currentGame.items.slice(5, 10).forEach(item => rightColumn.appendChild(createCard(item)));
+        }
+
+        function handleGuess(e) {
+            e.preventDefault();
+            if (gameOver || !currentGame) return;
+
+            const inputNorm = normalize(guessInput.value);
+            if (!inputNorm) return;
+
+            let matchedItem = null;
+            for (const item of currentGame.items) {
+                const candidates = [item.name, ...(item.aliases || [])].map(normalize);
+                if (candidates.includes(inputNorm)) {
+                    matchedItem = item;
+                    break;
+                }
+            }
+
+            guessInput.value = '';
+
+            if (matchedItem) {
+                if (foundRanks.has(matchedItem.rank)) {
+                    showFeedback('جاوبت عليها من قبل!', 'warn');
+                    return;
+                }
+                hideFeedback();
+                foundRanks.add(matchedItem.rank);
+                renderStatus();
+                renderBoard(matchedItem.rank);
+
+                if (foundRanks.size === 10) {
+                    gameOver = true;
+                    guessInput.disabled = true;
+                    guessBtn.disabled = true;
+                    completedGames.add(currentGame.id);
+                    saveCompleted();
+                    showFeedback('كفو عليك! جبت الـ ١٠ إجابات كاملة 🎉', 'win');
+                    endActions.classList.remove('hidden');
+                    endActions.classList.add('flex');
+                }
+            } else {
+                strikes++;
+                showFeedback('ليست ضمن التوب 10 ×', 'error');
+
+                inputWrapper.classList.remove('animate-shake');
+                void inputWrapper.offsetWidth;
+                inputWrapper.classList.add('animate-shake');
+
+                renderStatus();
+
+                if (strikes >= MAX_STRIKES) {
+                    gameOver = true;
+                    guessInput.disabled = true;
+                    guessBtn.disabled = true;
+                    showFeedback('انتهت المحاولات (٥ أخطاء) — هذه الإجابات المتبقية', 'error');
+                    renderBoard();
+                    endActions.classList.remove('hidden');
+                    endActions.classList.add('flex');
+                }
+            }
+        }
+
+        function resetGame() {
+            foundRanks.clear();
+            strikes = 0;
+            gameOver = false;
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            endActions.classList.add('hidden');
+            endActions.classList.remove('flex');
+            hideFeedback();
+            renderStatus();
+            renderBoard();
+            guessInput.focus();
+        }
+
+        function openDetailModal(item) {
+            if (!currentGame || !item) return;
+            const cat = getCategoryObj(currentGame.category);
+
+            modalIcon.textContent = cat.icon;
+            modalCategoryLabel.textContent = cat.name;
+            modalRankBadge.textContent = `#${item.rank}`;
+            modalGameTitle.textContent = currentGame.title;
+            modalName.textContent = item.name;
+            modalStatLabel.textContent = currentGame.statLabel || 'المعلومة';
+            modalStatValue.textContent = item.stat || 'ضمن التوب 10';
+
+            detailModal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            detailModal.classList.add('hidden');
+        }
+
+        // الأحداث
+        guessForm.addEventListener('submit', handleGuess);
+        restartBtn.addEventListener('click', resetGame);
+        playAgainEndBtn.addEventListener('click', resetGame);
+        backHomeBtn.addEventListener('click', showHome);
+        homeEndBtn.addEventListener('click', showHome);
+
+        nextGameBtn.addEventListener('click', () => {
+            const nextIdx = (currentGameIndex + 1) % GAMES_DATA.length;
+            openGame(nextIdx);
+        });
+
+        randomGameBtn.addEventListener('click', () => {
+            const randIdx = Math.floor(Math.random() * GAMES_DATA.length);
+            openGame(randIdx);
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderCategoriesList();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCategoriesList();
+            searchInput.focus();
+        });
+
+        document.getElementById('themeToggleHome').addEventListener('click', toggleTheme);
+        document.getElementById('themeToggleGame').addEventListener('click', toggleTheme);
+
+        closeModalBtn.addEventListener('click', closeDetailModal);
+        modalDoneBtn.addEventListener('click', closeDetailModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeDetailModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+                closeDetailModal();
+            }
+        });
+
+        initTheme();
+        renderCategoryTabs();
+        renderCategoriesList();
+    </script>
+</body>
+</html>
